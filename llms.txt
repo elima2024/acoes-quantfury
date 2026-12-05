@@ -1,0 +1,13 @@
+# Ações negociadas na Quantfury
+
+> Lista completa das 1900 ações negociáveis na corretora Quantfury, com nome, bolsa, código (ticker), ramo de atividade e horário de negociação em Brasília (UTC-3).
+
+- Fonte: Central de Ajuda da Quantfury, artigo "Stocks" (https://help.quantfury.com/en/articles/5448752-stocks), versão de 8 jul. 2026.
+- Bolsas: B3 (76), NYSE (955), NASDAQ (540), BMV (31), Cboe Europe (298).
+- Horário "nov a mar" vale enquanto os EUA estão no horário padrão; "mar a nov" vale no horário de verão dos EUA. O Brasil não tem horário de verão.
+- Ramo de atividade: classificação própria em 11 setores amplos.
+
+## Dados
+- [Tabela completa em HTML](index.html): todas as linhas estão no HTML da página.
+- [CSV](acoes.csv): colunas Nome, Bolsa, Codigo, Ramo de Atividade, Horario Brasilia (nov a mar), Horario Brasilia (mar a nov), Observacao.
+- [JSON](acoes.json): uma ação por linha, campos nome, bolsa, codigo, ramo, horario_brasilia_nov_mar, horario_brasilia_mar_nov, observacao.
