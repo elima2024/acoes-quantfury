@@ -5,21 +5,21 @@
    "tipo": "Índice · B3",
    "data": "2026-12-07",
    "fechamento_pct": -0.83,
-   "atual_pct": -0.75
+   "atual_pct": -0.71
   },
   "SPX": {
    "nome": "S&P 500 (ESZ6)",
    "tipo": "Índice · EUA",
    "data": "2026-12-07",
    "fechamento_pct": -1.02,
-   "atual_pct": 0.14
+   "atual_pct": 0.54
   },
   "NDX": {
    "nome": "Nasdaq 100 (NQZ6)",
    "tipo": "Índice · EUA",
    "data": "2026-12-07",
    "fechamento_pct": -1.64,
-   "atual_pct": 0.44
+   "atual_pct": 0.97
   },
   "DAX": {
    "nome": "DAX (FDAXZ6)",
@@ -54,64 +54,64 @@
    "tipo": "Índice · BMV (México)",
    "data": "2026-12-07",
    "fechamento_pct": -0.81,
-   "atual_pct": 0.0
+   "atual_pct": -0.12
   },
   "USDBRL": {
    "nome": "Dólar / Real (USD/BRL)",
    "tipo": "Câmbio",
    "data": "2026-12-07",
    "fechamento_pct": 0.74,
-   "atual_pct": 0.96
+   "atual_pct": 0.29
   },
   "USDJPY": {
    "nome": "Dólar / Iene (USD/JPY)",
    "tipo": "Câmbio",
    "data": "2026-12-07",
    "fechamento_pct": -0.12,
-   "atual_pct": -0.02
+   "atual_pct": 0.01
   },
   "EURUSD": {
    "nome": "Euro / Dólar (EUR/USD)",
    "tipo": "Câmbio",
    "data": "2026-12-07",
    "fechamento_pct": 0.08,
-   "atual_pct": 0.45
+   "atual_pct": 0.46
   },
   "GOLD": {
    "nome": "Ouro",
    "tipo": "Commodity",
    "data": "2026-12-07",
    "fechamento_pct": 0.04,
-   "atual_pct": 0.29
+   "atual_pct": 0.13
   },
   "SILVER": {
    "nome": "Prata",
    "tipo": "Commodity",
    "data": "2026-12-07",
    "fechamento_pct": -2.3,
-   "atual_pct": 1.18
+   "atual_pct": 1.63
   },
   "WTI": {
    "nome": "Petróleo WTI",
    "tipo": "Commodity",
    "data": "2026-12-07",
    "fechamento_pct": -1.88,
-   "atual_pct": 0.09
+   "atual_pct": 0.65
   },
   "BRENT": {
    "nome": "Petróleo Brent",
    "tipo": "Commodity",
    "data": "2026-12-07",
    "fechamento_pct": -1.9,
-   "atual_pct": 0.08
+   "atual_pct": 0.81
   },
   "BTC": {
    "nome": "Bitcoin (BTC/USD)",
    "tipo": "Cripto",
    "data": "2026-12-07",
    "fechamento_pct": 2.14,
-   "atual_pct": -2.41
+   "atual_pct": 0.67
   }
  },
- "atualizado_em": "08/12/2026 14:04"
+ "atualizado_em": "08/12/2026 17:40"
 }
