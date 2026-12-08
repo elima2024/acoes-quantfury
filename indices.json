@@ -33,64 +33,64 @@
    "tipo": "Índice · Europa",
    "data": "2026-12-07",
    "fechamento_pct": -0.21,
-   "atual_pct": 0.77
+   "atual_pct": 0.42
   },
   "USDBRL": {
    "nome": "Dólar / Real (USD/BRL)",
    "tipo": "Câmbio",
    "data": "2026-12-07",
    "fechamento_pct": 0.74,
-   "atual_pct": -0.21
+   "atual_pct": -0.67
   },
   "USDJPY": {
    "nome": "Dólar / Iene (USD/JPY)",
    "tipo": "Câmbio",
    "data": "2026-12-07",
    "fechamento_pct": -0.12,
-   "atual_pct": -0.1
+   "atual_pct": -0.12
   },
   "EURUSD": {
    "nome": "Euro / Dólar (EUR/USD)",
    "tipo": "Câmbio",
    "data": "2026-12-07",
    "fechamento_pct": 0.08,
-   "atual_pct": 0.29
+   "atual_pct": 0.35
   },
   "GOLD": {
    "nome": "Ouro",
    "tipo": "Commodity",
    "data": "2026-12-07",
    "fechamento_pct": 0.04,
-   "atual_pct": 0.57
+   "atual_pct": 0.54
   },
   "SILVER": {
    "nome": "Prata",
    "tipo": "Commodity",
    "data": "2026-12-07",
    "fechamento_pct": -2.3,
-   "atual_pct": 2.87
+   "atual_pct": 2.39
   },
   "WTI": {
    "nome": "Petróleo WTI",
    "tipo": "Commodity",
    "data": "2026-12-07",
    "fechamento_pct": -1.88,
-   "atual_pct": 0.31
+   "atual_pct": 1.08
   },
   "BRENT": {
    "nome": "Petróleo Brent",
    "tipo": "Commodity",
    "data": "2026-12-07",
    "fechamento_pct": -1.9,
-   "atual_pct": 0.2
+   "atual_pct": 0.96
   },
   "BTC": {
    "nome": "Bitcoin (BTC/USD)",
    "tipo": "Cripto",
    "data": "2026-12-07",
    "fechamento_pct": 2.14,
-   "atual_pct": 0.86
+   "atual_pct": 0.79
   }
  },
- "atualizado_em": "08/12/2026 06:40"
+ "atualizado_em": "08/12/2026 08:15"
 }
