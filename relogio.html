@@ -101,7 +101,7 @@ function draw(){
     g+=`<text font-size="12" font-weight="700" fill="${on?'#1b0d00':'#eafaf2'}" font-family="Space Grotesk, Inter, sans-serif" dy="4"><textPath href="#a${i}" startOffset="4">${esc(ix[0])} · ${ix[1]} <tspan fill="${on?'#1b0d00':'#ffd23f'}">(${ix[5]})</tspan></textPath></text>`});
   // linhas marcando abertura e fechamento do Japão
   {const i=IX.findIndex(x=>x[1]==='NIYH7'),ix=IX[i],r=245-i*30,[a,z]=ix[3+p].map(m);
-   for(const v of[a,z]){const[x1,y1]=pt(r+12,v),[x2,y2]=pt(282,v);g+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#ff4d4d" stroke-width="2.5" stroke-linecap="round"/>`}}
+   for(const v of[a,z]){const[x1,y1]=pt(r+12,v),[x2,y2]=pt(282,v);g+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#2fd08a" stroke-width="2.5" stroke-linecap="round"/>`}}
   // faixa da hora atual e ponteiro
   const[hx,hy]=pt(285,b.min);g+=`<line x1="${C}" y1="${C}" x2="${hx}" y2="${hy}" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><circle cx="${C}" cy="${C}" r="9" fill="#ffd23f"/>`;
   svg.innerHTML=g;
