@@ -6,11 +6,14 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 ASSETS = [  # chave, nome, tipo, símbolo Yahoo
-    ("IBOV", "Ibovespa", "Índice · B3", "^BVSP"),
-    ("SPX", "S&P 500", "Índice · NYSE", "^GSPC"),
-    ("NDX", "Nasdaq 100", "Índice · NASDAQ", "^NDX"),
-    ("MXX", "IPC México", "Índice · BMV", "^MXX"),
+    ("IBOV", "Ibovespa (INDZ26)", "Índice · B3", "^BVSP"),
+    ("SPX", "S&P 500 (ESZ6)", "Índice · EUA", "^GSPC"),
+    ("NDX", "Nasdaq 100 (NQZ6)", "Índice · EUA", "^NDX"),
+    ("DAX", "DAX (FDAXZ6)", "Índice · Alemanha", "^GDAXI"),
+    ("CAC", "CAC 40 (FCEZ6)", "Índice · França", "^FCHI"),
     ("SX5E", "Euro Stoxx 50", "Índice · Europa", "^STOXX50E"),
+    ("NKY", "Nikkei 225 (NIYH7)", "Índice · Japão", "^N225"),
+    ("MXX", "IPC México", "Índice · BMV", "^MXX"),
     ("USDBRL", "Dólar / Real (USD/BRL)", "Câmbio", "BRL=X"),
     ("USDJPY", "Dólar / Iene (USD/JPY)", "Câmbio", "JPY=X"),
     ("EURUSD", "Euro / Dólar (EUR/USD)", "Câmbio", "EURUSD=X"),
