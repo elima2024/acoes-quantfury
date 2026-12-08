@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relógio dos Índices</title>
+<meta name="description" content="Relógio de 24 horas com o horário de negociação, em Brasília, dos índices futuros da Quantfury: Ibovespa (INDZ26), S&P 500 (ESZ6), Nasdaq 100 (NQZ6), DAX (FDAXZ6), CAC 40 (FCEZ6) e Nikkei 225 (NIYH7).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de mesa de operações, direto
+   IDEA: relógio de 24h do pregão — cada anel é um índice, aceso quando está negociando
+   PICTURE: mostrador grande com anéis e ponteiro na hora de Brasília
+   COLOUR and TYPE: mesmo verde do site, anel aceso em laranja de alerta; Space Grotesk + Inter
+   LAYOUT: título, relógio ao centro, lista de status ao lado (abaixo no celular) */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#123d2a);--ink:light-dark(#0b0b10,#e8f3ec);--mut:light-dark(#5b6168,#c4dccd);--g:#00a862;--card:#04140b;--on:#ff8a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,b{font-family:"Space Grotesk",Inter,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{background:var(--g);color:#04140b;padding:clamp(22px,3vw,40px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+.top{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.top a{color:#04140b;background:#eafaf2;border-radius:8px;padding:10px 14px;font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.top a:focus-visible{outline:3px solid #04140b;outline-offset:2px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px}
+.hero p{margin:0;max-width:64ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.dial{background:var(--card);border-radius:14px;padding:16px;color:#eafaf2}
+.dial svg{width:100%;height:auto;display:block;max-width:640px;margin:auto}
+.clock{text-align:center;font-family:"Space Grotesk",sans-serif;font-size:clamp(15px,3.6vw,22px);margin-top:8px;font-variant-numeric:tabular-nums}
+.list{background:var(--card);border-radius:14px;padding:8px 16px;color:#eafaf2}
+.it{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #12301f}
+.it:last-child{border-bottom:0}
+.dot{width:12px;height:12px;border-radius:50%;background:#456b57}
+.it.on .dot{background:var(--on);box-shadow:0 0 0 4px rgba(255,138,31,.25)}
+.it b{display:block;font-size:17px}.it small{color:#9fd8b8;font-size:13px}
+.st{text-align:right;font-size:14px;white-space:nowrap}
+.st strong{display:block;font-size:15px}
+.it.on .st strong{color:var(--on)}
+.note{font-size:13px;color:#c4dccd;margin:10px 0 4px}
+.foot{padding:20px max(5vw,16px);font-size:14px;color:var(--mut)}
+.foot .in{max-width:80ch;margin:0 auto 0 calc(max(0px,(100% - 1240px)/2))}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<nav class="top" aria-label="Navegação"><a href="./">← Ações negociadas na Quantfury</a></nav>
+<h1>Relógio dos índices</h1>
+<p>Horário de negociação, em Brasília, dos índices futuros disponíveis na Quantfury. O anel fica laranja quando o índice está aberto agora.</p>
+<div class="wrap">
+<div class="dial"><svg id="c" viewBox="0 0 640 640" role="img" aria-label="Relógio de 24 horas com o horário de cada índice"></svg>
+<div class="clock" id="hr">--:--:--</div></div>
+<div class="list" id="ls"></div>
+</div>
+</div></header>
+<footer class="foot"><div class="in">
+<p>Horários aproximados dos contratos futuros, convertidos para Brasília (UTC-3). Eles mudam quando os EUA ou a Europa entram ou saem do horário de verão; o relógio troca sozinho entre "nov a mar" e "mar a nov". Feriados não estão considerados. Confirme sempre no app da Quantfury.</p>
+<p>Site independente, sem vínculo com a Quantfury.</p>
+</div></footer>
+<script>
+{
+const IX=[
+ ["Ibovespa","INDZ26","B3",["09:00","18:25"],["09:00","18:25"]],
+ ["S&P 500","ESZ6","CME",["20:00","19:00"],["19:00","18:00"]],
+ ["Nasdaq 100","NQZ6","CME",["20:00","19:00"],["19:00","18:00"]],
+ ["DAX","FDAXZ6","Eurex",["21:10","18:00"],["20:10","17:00"]],
+ ["CAC 40","FCEZ6","Euronext",["04:00","18:00"],["03:00","17:00"]],
+ ["Nikkei 225","NIYH7","CME",["20:00","19:00"],["19:00","18:00"]]];
+const m=s=>{const[a,b]=s.split(':');return a*60+ +b};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+// data e hora de Brasília (UTC-3, sem horário de verão)
+const brAt=ms=>{const d=new Date(ms-3*3600e3);return{y:d.getUTCFullYear(),mo:d.getUTCMonth(),d:d.getUTCDate(),wd:d.getUTCDay(),min:d.getUTCHours()*60+d.getUTCMinutes(),s:d.getUTCSeconds()}};
+const nthSun=(y,mo,n)=>{const f=new Date(Date.UTC(y,mo,1)).getUTCDay();return 1+(7-f)%7+7*(n-1)};
+const usDST=b=>{const t=b.mo*100+b.d;return t>=2*100+nthSun(b.y,2,2)&&t<10*100+nthSun(b.y,10,1)};
+const per=b=>usDST(b)?1:0;
+function isOpen(ix,ms){const b=brAt(ms),[a,z]=ix[3+per(b)].map(m),t=b.min;
+  if(a<z)return b.wd>=1&&b.wd<=5&&t>=a&&t<z;
+  if(b.wd===6)return false; if(b.wd===0)return t>=a; if(b.wd===5)return t<z; return t>=a||t<z}
+function nextChange(ix,ms){const o=isOpen(ix,ms);for(let k=1;k<=4*1440;k++){const t=ms+k*60e3;if(isOpen(ix,t)!==o)return t}return null}
+const fmtDur=d=>{const h=Math.floor(d/3600e3),mi=Math.round(d%3600e3/60e3);return h>=24?`${Math.floor(h/24)}d ${h%24}h`:h?`${h}h ${String(mi).padStart(2,'0')}min`:`${mi}min`};
+const svg=document.getElementById('c'),C=320,ang=min=>(min/1440)*2*Math.PI-Math.PI/2;
+const pt=(r,min)=>[C+r*Math.cos(ang(min)),C+r*Math.sin(ang(min))];
+function arc(r,a,z){if(z<=a)z+=1440;const[x1,y1]=pt(r,a),[x2,y2]=pt(r,z),big=(z-a)>720?1:0;return`M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${big} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`}
+function draw(){
+  const now=Date.now(),b=brAt(now),p=per(b);let g='';
+  g+=`<circle cx="${C}" cy="${C}" r="300" fill="#0b2418"/><circle cx="${C}" cy="${C}" r="300" fill="none" stroke="#1c3d2c" stroke-width="40"/>`;
+  for(let h=0;h<24;h++){const[x,y]=pt(300,h*60);g+=`<text x="${x}" y="${y+6}" fill="#eafaf2" font-size="17" font-family="Space Grotesk, Inter, sans-serif" text-anchor="middle">${h===0?24:h}</text>`;
+    const[a1,b1]=pt(278,h*60),[a2,b2]=pt(268,h*60);g+=`<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="#eafaf2" stroke-opacity=".5"/>`}
+  // anéis: de fora para dentro
+  IX.forEach((ix,i)=>{const r=245-i*30,[a,z]=ix[3+p].map(m),on=isOpen(ix,now);
+    g+=`<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="#eafaf2" stroke-opacity=".06" stroke-width="20"/>`;
+    g+=`<path id="a${i}" d="${arc(r,a,z)}" fill="none" stroke="${on?'#ff8a1f':'#5c7d6b'}" stroke-width="20" stroke-linecap="butt"/>`;
+    g+=`<text font-size="12" font-weight="700" fill="${on?'#1b0d00':'#eafaf2'}" font-family="Space Grotesk, Inter, sans-serif" dy="4"><textPath href="#a${i}" startOffset="8">${esc(ix[0])} · ${ix[1]}</textPath></text>`});
+  // faixa da hora atual e ponteiro
+  const[hx,hy]=pt(285,b.min);g+=`<line x1="${C}" y1="${C}" x2="${hx}" y2="${hy}" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><circle cx="${C}" cy="${C}" r="9" fill="#ffd23f"/>`;
+  svg.innerHTML=g;
+  document.getElementById('hr').textContent=`Brasília (UTC−3) ${String(b.min/60|0).padStart(2,'0')}:${String(b.min%60).padStart(2,'0')}:${String(b.s).padStart(2,'0')} · período ${p?'mar a nov':'nov a mar'}`;
+  document.getElementById('ls').innerHTML=IX.map(ix=>{const on=isOpen(ix,now),nc=nextChange(ix,now),h=ix[3+p];
+    return`<div class="it${on?' on':''}"><span class="dot"></span><div><b>${esc(ix[0])} (${ix[1]})</b><small>${ix[2]} · ${h[0]} às ${h[1]}${m(h[0])>m(h[1])?' (dia seguinte)':''}</small></div><div class="st"><strong>${on?'Aberto':'Fechado'}</strong>${nc?(on?'fecha em ':'abre em ')+fmtDur(nc-now):''}</div></div>`}).join('')+
+    `<p class="note">Anel laranja = aberto agora. O ponteiro amarelo marca a hora de Brasília.</p>`;
+}
+draw();setInterval(draw,1000);
+}
+</script>
+</body>
+</html>
