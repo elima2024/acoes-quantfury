@@ -11,4 +11,4 @@
 - [Tabela completa em HTML](index.html): todas as linhas estão no HTML da página.
 - [CSV](acoes.csv): colunas Nome, Bolsa, Codigo, Ramo de Atividade, Horario Brasilia (nov a mar), Horario Brasilia (mar a nov).
 - [JSON](acoes.json): uma ação por linha, campos nome, bolsa, codigo, ramo, horario_brasilia_nov_mar, horario_brasilia_mar_nov.
-- [Cotações](indices.json): variação % do último pregão de Ibovespa, S&P 500, Nasdaq 100, IPC México, Euro Stoxx 50, USD/BRL, USD/JPY, EUR/USD, ouro, prata, petróleo WTI e Brent e bitcoin (atualizado todo dia). Variação atual: https://raw.githubusercontent.com/elima2024/acoes-quantfury/dados/live.json (a cada ~5 min).
+- [Cotações](indices.json): variação % do último pregão de Ibovespa, S&P 500, Nasdaq 100, IPC México, Euro Stoxx 50, USD/BRL, USD/JPY, EUR/USD, ouro, prata, petróleo WTI e Brent e bitcoin (atualizado todo dia). Variação atual (quase em tempo real): https://cotacoes-quantfury.eric-sbc28.workers.dev/.

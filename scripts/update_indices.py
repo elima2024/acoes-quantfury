@@ -63,8 +63,8 @@ def render(data, html):
     block = (f'<!--IDX--><table class="qt"><thead><tr><th>Índice ou ativo</th><th>Tipo</th>'
              f'<th>Último fechamento</th><th>Atual (hoje)</th></tr></thead><tbody>{rows}</tbody></table>'
              f'<p class="ixn">Último fechamento: variação % do último pregão encerrado (data ao lado), gravada em {upd}. '
-             f'Atual: variação % de hoje sobre esse fechamento, atualizada a cada ~5 min (atraso de 5 a 15 min); '
-             f'Bitcoin ao vivo pela Binance. "—" = mercado ainda sem negócios hoje. '
+             f'Atual: variação % de hoje sobre esse fechamento, atualizada a cada 20 segundos (câmbio, bitcoin e EUA quase em tempo real; '
+             f'futuros com cerca de 10 min de atraso; Ibovespa, IPC e Euro Stoxx com cerca de 15 min). "—" = mercado ainda sem negócios hoje. '
              f'Ouro, prata e petróleo pelo contrato futuro mais próximo.</p><!--/IDX-->')
     return re.sub(r"<!--IDX-->.*?<!--/IDX-->", lambda m: block, html, flags=re.S)
 
