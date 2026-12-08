@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Relógio das Moedas</title>
-<meta name="description" content="Relógio de 24 horas dos pares de moedas da Quantfury (USD/BRL, USD/CAD, USD/CHF, USD/CNY, USD/HKD, USD/JPY, USD/MXN, USD/NOK) com o horário, em Brasília, em que o mercado de cada moeda está ativo.">
+<meta name="description" content="Relógio de 24 horas dos pares de moedas da Quantfury (EUR/USD, USD/BRL, USD/CAD, USD/CHF, USD/CNY, USD/HKD, USD/JPY, USD/MXN, USD/NOK) com o horário, em Brasília, em que o mercado de cada moeda está ativo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -49,7 +49,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px}
 <header class="hero"><div class="in">
 <nav class="top" aria-label="Navegação"><a href="./">← Ações negociadas na Quantfury</a><a href="relogio.html">Relógio dos índices</a></nav>
 <h1>Relógio das moedas</h1>
-<p>O câmbio negocia 24 horas, de domingo à noite até sexta à tarde. Cada anel mostra, em horário de Brasília, quando o mercado da outra moeda do par está em horário comercial, que é quando o par costuma se mexer mais. O anel fica laranja quando esse mercado está ativo agora.</p>
+<p>O câmbio negocia 24 horas, de domingo à noite até sexta à tarde. Cada anel mostra, em horário de Brasília, quando o mercado da outra moeda do par (no EUR/USD, a zona do euro) está em horário comercial, que é quando o par costuma se mexer mais. O anel fica laranja quando esse mercado está ativo agora.</p>
 <div class="wrap">
 <div class="dial"><svg id="c" viewBox="0 0 640 640" role="img" aria-label="Relógio de 24 horas com o horário de cada índice"></svg>
 <div class="clock" id="hr">--:--:--</div></div>
@@ -64,6 +64,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px}
 {
 const IX=[
  ["Nova York (dólar)","USD","Nova York",["10:00","19:00"],["09:00","18:00"],"EUA"],
+ ["Euro / Dólar","EUR/USD","Frankfurt",["04:00","13:00"],["03:00","12:00"],"Zona do euro"],
  ["Dólar / Real","USD/BRL","São Paulo",["09:00","18:00"],["09:00","18:00"],"Brasil"],
  ["Dólar / Dólar canadense","USD/CAD","Toronto",["10:00","19:00"],["09:00","18:00"],"Canadá"],
  ["Dólar / Franco suíço","USD/CHF","Zurique",["04:00","13:00"],["03:00","12:00"],"Suíça"],
@@ -95,9 +96,9 @@ function draw(){
   for(let h=0;h<24;h++){const[x,y]=pt(300,h*60);g+=`<text x="${x}" y="${y+6}" fill="#eafaf2" font-size="17" font-family="Space Grotesk, Inter, sans-serif" text-anchor="middle">${h===0?24:h}</text>`;
     const[a1,b1]=pt(278,h*60),[a2,b2]=pt(268,h*60);g+=`<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="#eafaf2" stroke-opacity=".5"/>`}
   // anéis: de fora para dentro
-  IX.forEach((ix,i)=>{const r=256-i*22,[a,z]=ix[3+p].map(m),on=isOpen(ix,now);
-    g+=`<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="#eafaf2" stroke-opacity="${fxOpen(now)?.13:.05}" stroke-width="15"/>`;
-    g+=`<path d="${arc(r,a,z)}" fill="none" stroke="${on?'#ff8a1f':'#5c7d6b'}" stroke-width="15" stroke-linecap="butt"/>`;
+  IX.forEach((ix,i)=>{const r=258-i*21,[a,z]=ix[3+p].map(m),on=isOpen(ix,now);
+    g+=`<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="#eafaf2" stroke-opacity="${fxOpen(now)?.13:.05}" stroke-width="14"/>`;
+    g+=`<path d="${arc(r,a,z)}" fill="none" stroke="${on?'#ff8a1f':'#5c7d6b'}" stroke-width="14" stroke-linecap="butt"/>`;
     // caminho só do rótulo: no meio de baixo do relógio ele é invertido, para o texto ficar de cabeça para cima
     const txt=`${ix[1]} (${ix[5]})`,span=((txt.length*6.4+20)/r)/(2*Math.PI)*1440,lo=a+4/r/(2*Math.PI)*1440,hi=lo+span,mid=ang((lo+hi)/2);
     const down=Math.sin(mid)>0.2;

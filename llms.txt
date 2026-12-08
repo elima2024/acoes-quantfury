@@ -14,4 +14,4 @@
 - [Cotações](indices.json): variação % do último pregão de Ibovespa, S&P 500, Nasdaq 100, IPC México, Euro Stoxx 50, USD/BRL, USD/JPY, EUR/USD, ouro, prata, petróleo WTI e Brent e bitcoin (atualizado todo dia). Variação atual (quase em tempo real): https://cotacoes-quantfury.eric-sbc28.workers.dev/.
 - [Fechamentos das ações](fechamentos.json): variação % do último pregão de cada ação (símbolo no formato Yahoo), atualizado todo dia.
 - [Relógio dos índices](relogio.html): horário do pregão à vista, em Brasília, dos índices da Quantfury (INDZ26, ESZ6, NQZ6, FDAXZ6, FCEZ6, NIYH7).
-- [Relógio das moedas](relogio-moedas.html): horário de cada praça dos pares USD/BRL, USD/CAD, USD/CHF, USD/CNY, USD/HKD, USD/JPY, USD/MXN e USD/NOK, em Brasília.
+- [Relógio das moedas](relogio-moedas.html): horário de cada praça dos pares EUR/USD, USD/BRL, USD/CAD, USD/CHF, USD/CNY, USD/HKD, USD/JPY, USD/MXN e USD/NOK, em Brasília.
