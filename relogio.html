@@ -36,7 +36,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px}
 .it:last-child{border-bottom:0}
 .dot{width:12px;height:12px;border-radius:50%;background:#456b57}
 .it.on .dot{background:var(--on);box-shadow:0 0 0 4px rgba(255,138,31,.25)}
-.it b{display:block;font-size:17px}.it small{color:#9fd8b8;font-size:13px}
+.it b{display:block;font-size:17px}.it .pa{font-size:13px;font-weight:400;color:#ffd23f}.it small{color:#9fd8b8;font-size:13px}
 .st{text-align:right;font-size:14px;white-space:nowrap}
 .st strong{display:block;font-size:15px}
 .it.on .st strong{color:var(--on)}
@@ -63,12 +63,12 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px}
 <script>
 {
 const IX=[
- ["Ibovespa","INDZ26","B3 (São Paulo)",["10:00","18:00"],["10:00","17:00"]],
- ["S&P 500","ESZ6","NYSE (Nova York)",["11:30","18:00"],["10:30","17:00"]],
- ["Nasdaq 100","NQZ6","Nasdaq (Nova York)",["11:30","18:00"],["10:30","17:00"]],
- ["DAX","FDAXZ6","Xetra (Frankfurt)",["05:00","13:30"],["04:00","12:30"]],
- ["CAC 40","FCEZ6","Euronext (Paris)",["05:00","13:30"],["04:00","12:30"]],
- ["Nikkei 225","NIYH7","Bolsa de Tóquio",["21:00","03:30"],["21:00","03:30"]]];
+ ["Ibovespa","INDZ26","B3 (São Paulo)",["10:00","18:00"],["10:00","17:00"],"Brasil"],
+ ["S&P 500","ESZ6","NYSE (Nova York)",["11:30","18:00"],["10:30","17:00"],"EUA"],
+ ["Nasdaq 100","NQZ6","Nasdaq (Nova York)",["11:30","18:00"],["10:30","17:00"],"EUA"],
+ ["DAX","FDAXZ6","Xetra (Frankfurt)",["05:00","13:30"],["04:00","12:30"],"Alemanha"],
+ ["CAC 40","FCEZ6","Euronext (Paris)",["05:00","13:30"],["04:00","12:30"],"França"],
+ ["Nikkei 225","NIYH7","Bolsa de Tóquio",["21:00","03:30"],["21:00","03:30"],"Japão"]];
 const m=s=>{const[a,b]=s.split(':');return a*60+ +b};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 // data e hora de Brasília (UTC-3, sem horário de verão)
@@ -93,13 +93,13 @@ function draw(){
   IX.forEach((ix,i)=>{const r=245-i*30,[a,z]=ix[3+p].map(m),on=isOpen(ix,now);
     g+=`<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="#eafaf2" stroke-opacity=".06" stroke-width="20"/>`;
     g+=`<path id="a${i}" d="${arc(r,a,z)}" fill="none" stroke="${on?'#ff8a1f':'#5c7d6b'}" stroke-width="20" stroke-linecap="butt"/>`;
-    g+=`<text font-size="12" font-weight="700" fill="${on?'#1b0d00':'#eafaf2'}" font-family="Space Grotesk, Inter, sans-serif" dy="4"><textPath href="#a${i}" startOffset="8">${esc(ix[0])} · ${ix[1]}</textPath></text>`});
+    g+=`<text font-size="12" font-weight="700" fill="${on?'#1b0d00':'#eafaf2'}" font-family="Space Grotesk, Inter, sans-serif" dy="4"><textPath href="#a${i}" startOffset="8">${esc(ix[0])} · ${ix[1]} <tspan fill="${on?'#1b0d00':'#ffd23f'}">(${ix[5]})</tspan></textPath></text>`});
   // faixa da hora atual e ponteiro
   const[hx,hy]=pt(285,b.min);g+=`<line x1="${C}" y1="${C}" x2="${hx}" y2="${hy}" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><circle cx="${C}" cy="${C}" r="9" fill="#ffd23f"/>`;
   svg.innerHTML=g;
   document.getElementById('hr').textContent=`Brasília (UTC−3) ${String(b.min/60|0).padStart(2,'0')}:${String(b.min%60).padStart(2,'0')}:${String(b.s).padStart(2,'0')} · período ${p?'mar a nov':'nov a mar'}`;
   document.getElementById('ls').innerHTML=IX.map(ix=>{const on=isOpen(ix,now),nc=nextChange(ix,now),h=ix[3+p];
-    return`<div class="it${on?' on':''}"><span class="dot"></span><div><b>${esc(ix[0])} (${ix[1]})</b><small>${ix[2]} · ${h[0]} às ${h[1]}${m(h[0])>m(h[1])?' (dia seguinte)':''}</small></div><div class="st"><strong>${on?'Aberto':'Fechado'}</strong>${nc?(on?'fecha em ':'abre em ')+fmtDur(nc-now):''}</div></div>`}).join('')+
+    return`<div class="it${on?' on':''}"><span class="dot"></span><div><b>${esc(ix[0])} (${ix[1]}) <span class="pa">(${ix[5]})</span></b><small>${ix[2]} · ${h[0]} às ${h[1]}${m(h[0])>m(h[1])?' (dia seguinte)':''}</small></div><div class="st"><strong>${on?'Aberto':'Fechado'}</strong>${nc?(on?'fecha em ':'abre em ')+fmtDur(nc-now):''}</div></div>`}).join('')+
     `<p class="note">Anel laranja = aberto agora. O ponteiro amarelo marca a hora de Brasília.</p>`;
 }
 draw();setInterval(draw,1000);
