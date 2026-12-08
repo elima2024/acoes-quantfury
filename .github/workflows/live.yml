@@ -1,0 +1,29 @@
+name: Cotações atuais (a cada 5 min)
+on:
+  schedule:
+    - cron: "*/5 * * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: live
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/update_indices.py --live
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          cp live.json /tmp/live.json
+          git checkout --orphan dados
+          git rm -rfq --cached .
+          cp /tmp/live.json live.json
+          git add live.json
+          git commit -qm "Cotações atuais"
+          git push -f origin dados
