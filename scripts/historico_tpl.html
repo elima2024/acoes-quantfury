@@ -37,20 +37,22 @@ h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 6px}
 .cnt{flex-basis:100%;font-size:14px;margin:2px 0 0}.cnt b{color:var(--g)}
 main{padding:14px max(1.5vw,10px) 30px}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;font-size:13px;width:auto}
-.p{padding-left:8px!important}
+table{border-collapse:collapse;font-size:12.5px;width:auto}
+.p{padding-left:4px!important}
 th{text-align:left;font-size:11px;color:var(--mut);font-weight:600;padding:6px 3px;border-bottom:2px solid var(--ink);white-space:nowrap}
-td{padding:5px 3px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+td{padding:5px 2px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+td.r{white-space:normal;max-width:150px}
 td small{display:block;font-size:11px;color:var(--mut);line-height:1.3}
-td.nm{white-space:normal;min-width:150px;max-width:240px}
+td.nm{white-space:normal;min-width:120px;max-width:190px}
 .tk{font-family:"Space Grotesk",monospace;font-weight:700}
 .p,.at{text-align:right;font-variant-numeric:tabular-nums}
 th.n{text-align:right}
 .at{font-weight:700;border-left:2px solid var(--line)}
+.tt{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;border-left:2px solid var(--line);padding-left:8px!important}
 .up{color:light-dark(#0a8a4c,#5ee6a1)}.down{color:light-dark(#c62828,#ff8a80)}.na{color:var(--mut)}
 td small.pais{color:light-dark(#8a6400,#ffd23f)}
 .so{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3px;min-height:30px}
-.so::after{content:"⇅";opacity:.45;font-size:10px}.so[data-d="1"]::after{content:"▲";opacity:1}.so[data-d="-1"]::after{content:"▼";opacity:1}
+.so::after{content:"⇅";opacity:.4;font-size:9px}.so[data-d="1"]::after{content:"▲";opacity:1}.so[data-d="-1"]::after{content:"▼";opacity:1}
 tr.off{display:none}
 .src{font-size:13px;color:var(--mut);max-width:90ch}
 </style>
@@ -58,8 +60,8 @@ tr.off{display:none}
 <body>
 <header class="hero"><div class="in">
 <nav class="top" aria-label="Navegação"><a href="./">← Ações negociadas na Quantfury</a><a href="relogio.html">Relógio dos índices</a><a href="relogio-moedas.html">Relógio das moedas</a></nav>
-<h1>Histórico dos últimos 10 pregões</h1>
-<p>Variação % de cada dia nos últimos 10 pregões e a variação atual de hoje, para todas as ações, índices e moedas da lista. Gerado em %GERADO%.</p>
+<h1>Histórico dos últimos pregões</h1>
+<p>Variação % de cada dia nos últimos pregões, a variação atual de hoje e o TOTAL somado do período, para todas as ações, índices e moedas da lista. Gerado em %GERADO%.</p>
 </div></header>
 <nav class="ctl" aria-label="Filtros"><div class="in">
 <label>Bolsa / categoria<select id="fb"><option value="">Todas</option>%BOPTS%</select></label>
@@ -72,12 +74,12 @@ tr.off{display:none}
 <main><div class="in">
 <div class="scroll"><table id="t">
 <caption style="text-align:left;font-size:13px;color:var(--mut);padding-bottom:6px">Variação % diária de cada pregão (fechamento sobre o fechamento anterior). "—" = sem pregão nesse dia (feriado) ou sem dado.</caption>
-<thead><tr><th><button class="so" data-t="t">Nome</button></th><th><button class="so" data-t="t">Bolsa</button></th><th><button class="so" data-t="t">Código</button></th><th><button class="so" data-t="t">Ramo</button></th>%DHEAD%<th class="n"><button class="so" data-t="n">Atual</button></th></tr></thead>
+<thead><tr><th><button class="so" data-t="t">Nome</button></th><th><button class="so" data-t="t">Bolsa</button></th><th><button class="so" data-t="t">Código</button></th><th><button class="so" data-t="t">Ramo</button></th>%DHEAD%<th class="n"><button class="so" data-t="n">Atual</button></th><th class="n"><button class="so" data-t="n">TOTAL</button></th></tr></thead>
 <tbody>
 %ROWS%
 </tbody></table></div>
 <section class="src">
-<p>Os 10 dias são os 10 últimos dias úteis antes de hoje. Cada célula é a variação % daquele pregão sobre o pregão anterior. A coluna Atual é a variação de hoje, atualizada a cada 45 segundos enquanto a página está aberta (EUA quase em tempo real; B3, México e Europa com cerca de 15 min de atraso). Clique no título de qualquer coluna para ordenar; clique de novo para inverter. Dados também em <a href="historico.json">historico.json</a>.</p>
+<p>As colunas de data são os 11 últimos dias úteis antes de hoje (assim cada ação tem pelo menos 10 pregões mesmo com um feriado no meio). TOTAL é a soma das variações desses dias: soma das altas menos a soma das quedas; não inclui a coluna Atual. Cada célula é a variação % daquele pregão sobre o pregão anterior. A coluna Atual é a variação de hoje, atualizada a cada 45 segundos enquanto a página está aberta (EUA quase em tempo real; B3, México e Europa com cerca de 15 min de atraso). Clique no título de qualquer coluna para ordenar; clique de novo para inverter. Dados também em <a href="historico.json">historico.json</a>.</p>
 <p>Site independente, sem vínculo com a Quantfury.</p>
 </section>
 </div></main>
@@ -99,7 +101,7 @@ for(const b of document.querySelectorAll('.so')){b.addEventListener('click',()=>
 const fp=v=>{if(v==null||isNaN(v))return'<span class="na">—</span>';const c=v>0?'up':v<0?'down':'';return`<span class="${c}">${(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2).replace('.',',')}%</span>`};
 async function stocks(force){if(document.hidden&&!force)return;const rs=rows.filter(r=>!r.classList.contains('off')&&r.dataset.y);const by={};for(const r of rs)by[r.dataset.y]=r;
   const ks=Object.keys(by),ch=[];for(let i=0;i<ks.length;i+=120)ch.push(ks.slice(i,i+120));
-  let n=0;const go=async()=>{while(n<ch.length){const c=ch[n++];try{const d=await (await fetch('https://cotacoes-quantfury.eric-sbc28.workers.dev/q?s='+encodeURIComponent(c.join(',')))).json();for(const k of c)if(by[k]){const cl=by[k].cells[by[k].cells.length-1],v=d[k]??null;cl.dataset.v=v==null?'':v;cl.innerHTML=fp(v)}}catch(e){}}};
+  let n=0;const go=async()=>{while(n<ch.length){const c=ch[n++];try{const d=await (await fetch('https://cotacoes-quantfury.eric-sbc28.workers.dev/q?s='+encodeURIComponent(c.join(',')))).json();for(const k of c)if(by[k]){const cl=by[k].querySelector('.at'),v=d[k]??null;cl.dataset.v=v==null?'':v;cl.innerHTML=fp(v)}}catch(e){}}};
   await Promise.all([go(),go(),go(),go()])}
 $('rb').addEventListener('click',async()=>{const b=$('rb');b.disabled=true;b.textContent='Atualizando…';try{await stocks(true)}finally{b.disabled=false;b.textContent='↻ Atualizar porcentagens'}});
 apply();stocks();setInterval(stocks,45000);

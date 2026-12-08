@@ -1,4 +1,4 @@
-"""Gera historico.html e historico.json (variação % dos últimos 10 pregões)."""
+"""Gera historico.html e historico.json (variação % dos últimos 11 dias úteis e TOTAL somado)."""
 import json, re, html as H
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -17,7 +17,7 @@ def two(t):
 
 def build(SERIES, hoje):
     dias, d = [], hoje
-    while len(dias) < 10:
+    while len(dias) < 11:
         d -= timedelta(days=1)
         if d.weekday() < 5:
             dias.append(d)
@@ -31,10 +31,13 @@ def build(SERIES, hoje):
         vals = [ser.get(x.isoformat()) for x in dias]
         pa = f'<small class="pais">({E(L["pa"])})</small>' if L["pa"] else ""
         cel = "".join((f'<td class="p" data-v="{v}">{fp(v)}</td>' if v is not None else '<td class="p" data-v=""><span class="na">—</span></td>') for v in vals)
+        nums = [v for v in vals if v is not None]
+        tot = round(sum(nums), 2) if nums else None
+        tcel = f'<td class="tt" data-v="{tot}">{fp(tot)}</td>' if tot is not None else '<td class="tt" data-v=""><span class="na">—</span></td>'
         linhas.append(f'<tr data-b="{L["bi"]}" data-s="{L["si"]}" data-y="{E(L["y"])}"><td class="nm">{E(L["n"])}{pa}</td><td>{two(L["b"])}</td>'
-                      f'<td class="tk">{E(L["c"])}</td><td>{two(L["r"])}</td>{cel}<td class="at" data-v=""><span class="na">—</span></td></tr>')
+                      f'<td class="tk">{E(L["c"])}</td><td class="r">{two(L["r"])}</td>{cel}<td class="at" data-v=""><span class="na">—</span></td>{tcel}</tr>')
         saida.append({"nome": L["n"], "pais": L["pa"], "bolsa": L["b"], "codigo": L["c"], "ramo": L["r"],
-                      "variacoes": {x.isoformat(): v for x, v in zip(dias, vals)}})
+                      "variacoes": {x.isoformat(): v for x, v in zip(dias, vals)}, "total_pct": tot})
     cnt = {}
     for L in meta["linhas"]:
         cnt[L["bi"]] = cnt.get(L["bi"], 0) + 1
