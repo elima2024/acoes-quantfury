@@ -110,7 +110,7 @@ function draw(){
   document.getElementById('hr').textContent=`Brasília (UTC−3) ${String(b.min/60|0).padStart(2,'0')}:${String(b.min%60).padStart(2,'0')}:${String(b.s).padStart(2,'0')} · período ${p?'mar a nov':'nov a mar'}`;
   const fo=fxOpen(now),fc=(()=>{for(let k=1;k<=4*1440;k++){const q=now+k*60e3;if(fxOpen(q)!==fo)return q}return null})();
   document.getElementById('ls').innerHTML=`<div class="it${fo?' on':''}"><span class="dot"></span><div><b>Mercado de câmbio</b><small>24h, domingo ${per(b)?'18:00':'19:00'} a sexta ${per(b)?'18:00':'19:00'}</small></div><div class="st"><strong>${fo?'Aberto':'Fechado'}</strong>${fc?(fo?'fecha em ':'abre em ')+fmtDur(fc-now):''}</div></div>`+IX.map(ix=>{const on=isOpen(ix,now),nc=nextChange(ix,now),h=ix[3+p];
-    return`<div class="it${on?' on':''}"><span class="dot"></span><div><b>${ix[1]} <span class="pa">(${ix[5]})</span></b><small>${esc(ix[0])} · ${ix[2]} ${h[0]} às ${h[1]}${m(h[0])>m(h[1])?' (dia seguinte)':''}</small></div><div class="st"><strong>${on?'Ativo':'Calmo'}</strong>${nc?(on?'fecha em ':'abre em ')+fmtDur(nc-now):''}</div></div>`}).join('')+
+    return`<div class="it${on?' on':''}"><span class="dot"></span><div><b>${ix[1]} <span class="pa">(${ix[5]})</span></b><small>${esc(ix[0])} · ${ix[2]} ${h[0]} às ${h[1]}${m(h[0])>m(h[1])?' (dia seguinte)':''}</small></div><div class="st"><strong>${on?'Aberto':'Fechado'}</strong>${nc?(on?'fecha em ':'abre em ')+fmtDur(nc-now):''}</div></div>`}).join('')+
     `<p class="note">Anel laranja = mercado da moeda em horário comercial agora. O ponteiro amarelo marca a hora de Brasília.</p>`;
 }
 draw();setInterval(draw,1000);
