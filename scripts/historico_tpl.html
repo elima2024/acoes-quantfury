@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histórico 10 Dias</title>
+<meta name="description" content="Variação % diária dos últimos 10 pregões e variação atual de todas as %N% linhas negociáveis na Quantfury: ações (B3, NYSE, NASDAQ, BMV, Cboe Europe), índices e moedas.">
+<link rel="alternate" type="application/json" href="historico.json" title="Histórico em JSON">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: planilha de mesa de operações, densa e legível
+   IDEA: a fita de variações de cada papel, dia a dia, até o agora
+   PICTURE: a própria tabela com as células coloridas por alta e queda
+   COLOUR and TYPE: verde do site; alta verde, queda vermelha; Space Grotesk + Inter
+   LAYOUT: faixa verde com título e filtros; tabela larga com rolagem lateral */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#123d2a);--ink:light-dark(#0b0b10,#e8f3ec);--mut:light-dark(#5b6168,#c4dccd);--g:#00a862;--line:light-dark(#e3e7ea,#2b6248);--card:light-dark(#fff,#0f3323);--mist:light-dark(#eafaf2,#185237)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,b{font-family:"Space Grotesk",Inter,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{background:var(--g);color:#04140b;padding:clamp(22px,3vw,40px) max(3vw,16px) 18px}
+.in{max-width:1600px;margin:auto}
+.top{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.top a{color:#04140b;background:#eafaf2;border-radius:8px;padding:10px 14px;font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 6px}
+.hero p{margin:0;max-width:80ch}
+.ctl{background:var(--mist);border-bottom:1px solid var(--line);padding:12px max(3vw,16px)}
+@media(min-width:900px){.ctl{position:sticky;top:0;z-index:5}}
+.ctl .in{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);flex:1 1 180px}
+.ctl select,.ctl input,.ctl button{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.ctl button{flex:0 0 auto;cursor:pointer;font-weight:600}
+.ctl .rb{background:#00a862;color:#04140b;border:0}.ctl .rb:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.cnt{flex-basis:100%;font-size:14px;margin:2px 0 0}.cnt b{color:var(--g)}
+main{padding:14px max(3vw,16px) 30px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.nm{white-space:normal;min-width:220px}
+.tk{font-family:"Space Grotesk",monospace;font-weight:700}
+.p,.at{text-align:right;font-variant-numeric:tabular-nums}
+th.n{text-align:right}
+.at{font-weight:700;border-left:2px solid var(--line)}
+.up{color:light-dark(#0a8a4c,#5ee6a1)}.down{color:light-dark(#c62828,#ff8a80)}.na{color:var(--mut)}
+.pais{font-size:12px;color:light-dark(#8a6400,#ffd23f)}
+.so{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3px;min-height:30px}
+.so::after{content:"⇅";opacity:.45;font-size:11px}.so[data-d="1"]::after{content:"▲";opacity:1}.so[data-d="-1"]::after{content:"▼";opacity:1}
+tr.off{display:none}
+.src{font-size:13px;color:var(--mut);max-width:90ch}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<nav class="top" aria-label="Navegação"><a href="./">← Ações negociadas na Quantfury</a><a href="relogio.html">Relógio dos índices</a><a href="relogio-moedas.html">Relógio das moedas</a></nav>
+<h1>Histórico dos últimos 10 pregões</h1>
+<p>Variação % de cada dia nos últimos 10 pregões e a variação atual de hoje, para todas as ações, índices e moedas da lista. Gerado em %GERADO%.</p>
+</div></header>
+<nav class="ctl" aria-label="Filtros"><div class="in">
+<label>Bolsa / categoria<select id="fb"><option value="">Todas</option>%BOPTS%</select></label>
+<label>Ramo de atividade<select id="fs"><option value="">Todos os ramos</option>%SOPTS%</select></label>
+<label>Buscar<input id="q" type="search" placeholder="Nome, código ou país" autocomplete="off"></label>
+<button id="clr" type="button">Limpar</button>
+<button id="rb" type="button" class="rb">↻ Atualizar porcentagens</button>
+<p class="cnt" id="cnt" aria-live="polite">Mostrando <b>%N%</b> de %N% linhas</p>
+</div></nav>
+<main><div class="in">
+<div class="scroll"><table id="t">
+<caption style="text-align:left;font-size:13px;color:var(--mut);padding-bottom:6px">Variação % diária de cada pregão (fechamento sobre o fechamento anterior). "—" = sem pregão nesse dia (feriado) ou sem dado.</caption>
+<thead><tr><th><button class="so" data-t="t">Nome</button></th><th><button class="so" data-t="t">Bolsa</button></th><th><button class="so" data-t="t">Código</button></th><th><button class="so" data-t="t">Ramo</button></th>%DHEAD%<th class="n"><button class="so" data-t="n">Atual</button></th></tr></thead>
+<tbody>
+%ROWS%
+</tbody></table></div>
+<section class="src">
+<p>Os 10 dias são os 10 últimos dias úteis antes de hoje. Cada célula é a variação % daquele pregão sobre o pregão anterior. A coluna Atual é a variação de hoje, atualizada a cada 45 segundos enquanto a página está aberta (EUA quase em tempo real; B3, México e Europa com cerca de 15 min de atraso). Clique no título de qualquer coluna para ordenar; clique de novo para inverter. Dados também em <a href="historico.json">historico.json</a>.</p>
+<p>Site independente, sem vínculo com a Quantfury.</p>
+</section>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const tb=document.querySelector('#t tbody'),rows=[...tb.rows];
+for(const r of rows){r._k=r.textContent.toLowerCase()}
+function apply(){const b=$('fb').value,s=$('fs').value,q=$('q').value.trim().toLowerCase();let n=0;
+  for(const r of rows){const ok=(!b||r.dataset.b===b)&&(!s||r.dataset.s===s)&&(!q||r._k.includes(q));r.classList.toggle('off',!ok);if(ok)n++}
+  $('cnt').innerHTML=`Mostrando <b>${n}</b> de ${rows.length} linhas`}
+for(const id of['fb','fs'])$(id).addEventListener('change',()=>{apply();stocks(true)});
+$('q').addEventListener('input',apply);
+$('clr').addEventListener('click',()=>{$('fb').value='';$('fs').value='';$('q').value='';apply()});
+const val=(r,i,t)=>{const c=r.cells[i];if(t==='n'){const v=c.dataset.v;return v===undefined||v===''?null:+v}return c.textContent.trim().toLowerCase()};
+for(const b of document.querySelectorAll('.so')){b.addEventListener('click',()=>{const th=b.parentElement,i=[...th.parentElement.children].indexOf(th),t=b.dataset.t,d=b.dataset.d==='1'?-1:1;
+  for(const o of document.querySelectorAll('.so'))delete o.dataset.d;b.dataset.d=d;
+  const rs=[...tb.rows];rs.sort((x,y)=>{const a=val(x,i,t),c=val(y,i,t);if(a===null&&c===null)return 0;if(a===null)return 1;if(c===null)return -1;return(t==='n'?a-c:a.localeCompare(c,'pt'))*d});tb.append(...rs)})}
+const fp=v=>{if(v==null||isNaN(v))return'<span class="na">—</span>';const c=v>0?'up':v<0?'down':'';return`<span class="${c}">${(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2).replace('.',',')}%</span>`};
+async function stocks(force){if(document.hidden&&!force)return;const rs=rows.filter(r=>!r.classList.contains('off')&&r.dataset.y);const by={};for(const r of rs)by[r.dataset.y]=r;
+  const ks=Object.keys(by),ch=[];for(let i=0;i<ks.length;i+=120)ch.push(ks.slice(i,i+120));
+  let n=0;const go=async()=>{while(n<ch.length){const c=ch[n++];try{const d=await (await fetch('https://cotacoes-quantfury.eric-sbc28.workers.dev/q?s='+encodeURIComponent(c.join(',')))).json();for(const k of c)if(by[k]){const cl=by[k].cells[by[k].cells.length-1],v=d[k]??null;cl.dataset.v=v==null?'':v;cl.innerHTML=fp(v)}}catch(e){}}};
+  await Promise.all([go(),go(),go(),go()])}
+$('rb').addEventListener('click',async()=>{const b=$('rb');b.disabled=true;b.textContent='Atualizando…';try{await stocks(true)}finally{b.disabled=false;b.textContent='↻ Atualizar porcentagens'}});
+apply();stocks();setInterval(stocks,45000);
+}
+</script>
+</body>
+</html>

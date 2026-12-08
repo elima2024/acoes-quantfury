@@ -15,3 +15,4 @@
 - [Fechamentos das ações](fechamentos.json): variação % do último pregão de cada ação (símbolo no formato Yahoo), atualizado todo dia.
 - [Relógio dos índices](relogio.html): horário do pregão à vista, em Brasília, dos índices da Quantfury (INDZ26, ESZ6, NQZ6, FDAXZ6, FCEZ6, NIYH7).
 - [Relógio das moedas](relogio-moedas.html): horário de cada praça dos pares EUR/USD, USD/BRL, USD/CAD, USD/CHF, USD/CNY, USD/HKD, USD/JPY, USD/MXN e USD/NOK, em Brasília.
+- [Histórico 10 dias](historico.html): variação % dos últimos 10 pregões e variação atual de todas as ações, índices e moedas; dados em historico.json.
