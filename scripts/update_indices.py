@@ -13,7 +13,7 @@ ASSETS = [  # chave, nome, tipo, símbolo Yahoo
     ("CAC", "CAC 40 (FCEZ6)", "Índice · França", "^FCHI"),
     ("SX5E", "Euro Stoxx 50", "Índice · Europa", "^STOXX50E"),
     ("NKY", "Nikkei 225 (NIYH7)", "Índice · Japão", "^N225"),
-    ("MXX", "IPC México", "Índice · BMV", "^MXX"),
+    ("MXX", "IPC México", "Índice · BMV (México)", "^MXX"),
     ("USDBRL", "Dólar / Real (USD/BRL)", "Câmbio", "BRL=X"),
     ("USDJPY", "Dólar / Iene (USD/JPY)", "Câmbio", "JPY=X"),
     ("EURUSD", "Euro / Dólar (EUR/USD)", "Câmbio", "EURUSD=X"),
