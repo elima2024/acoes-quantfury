@@ -1,0 +1,96 @@
+{
+ "ativos": {
+  "IBOV": {
+   "nome": "Ibovespa",
+   "tipo": "Índice · B3",
+   "data": "2026-12-07",
+   "fechamento_pct": -0.83,
+   "atual_pct": null
+  },
+  "SPX": {
+   "nome": "S&P 500",
+   "tipo": "Índice · NYSE",
+   "data": "2026-12-07",
+   "fechamento_pct": -1.02,
+   "atual_pct": null
+  },
+  "NDX": {
+   "nome": "Nasdaq 100",
+   "tipo": "Índice · NASDAQ",
+   "data": "2026-12-07",
+   "fechamento_pct": -1.64,
+   "atual_pct": null
+  },
+  "MXX": {
+   "nome": "IPC México",
+   "tipo": "Índice · BMV",
+   "data": "2026-12-07",
+   "fechamento_pct": -0.81,
+   "atual_pct": null
+  },
+  "SX5E": {
+   "nome": "Euro Stoxx 50",
+   "tipo": "Índice · Europa",
+   "data": "2026-12-07",
+   "fechamento_pct": -0.21,
+   "atual_pct": 0.77
+  },
+  "USDBRL": {
+   "nome": "Dólar / Real (USD/BRL)",
+   "tipo": "Câmbio",
+   "data": "2026-12-07",
+   "fechamento_pct": 0.74,
+   "atual_pct": -0.21
+  },
+  "USDJPY": {
+   "nome": "Dólar / Iene (USD/JPY)",
+   "tipo": "Câmbio",
+   "data": "2026-12-07",
+   "fechamento_pct": -0.12,
+   "atual_pct": -0.1
+  },
+  "EURUSD": {
+   "nome": "Euro / Dólar (EUR/USD)",
+   "tipo": "Câmbio",
+   "data": "2026-12-07",
+   "fechamento_pct": 0.08,
+   "atual_pct": 0.29
+  },
+  "GOLD": {
+   "nome": "Ouro",
+   "tipo": "Commodity",
+   "data": "2026-12-07",
+   "fechamento_pct": 0.04,
+   "atual_pct": 0.57
+  },
+  "SILVER": {
+   "nome": "Prata",
+   "tipo": "Commodity",
+   "data": "2026-12-07",
+   "fechamento_pct": -2.3,
+   "atual_pct": 2.87
+  },
+  "WTI": {
+   "nome": "Petróleo WTI",
+   "tipo": "Commodity",
+   "data": "2026-12-07",
+   "fechamento_pct": -1.88,
+   "atual_pct": 0.31
+  },
+  "BRENT": {
+   "nome": "Petróleo Brent",
+   "tipo": "Commodity",
+   "data": "2026-12-07",
+   "fechamento_pct": -1.9,
+   "atual_pct": 0.2
+  },
+  "BTC": {
+   "nome": "Bitcoin (BTC/USD)",
+   "tipo": "Cripto",
+   "data": "2026-12-07",
+   "fechamento_pct": 2.14,
+   "atual_pct": 0.86
+  }
+ },
+ "atualizado_em": "08/12/2026 06:40"
+}
