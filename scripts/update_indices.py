@@ -5,10 +5,10 @@ from zoneinfo import ZoneInfo
 
 IDX = [
     ("B3", "Ibovespa", "^BVSP", "BMFBOVESPA:IBOV"),
-    ("NYSE", "S&P 500", "^GSPC", "SP:SPX"),
-    ("NASDAQ", "Nasdaq Composite", "^IXIC", "NASDAQ:IXIC"),
-    ("BMV", "IPC México", "^MXX", "BMV:ME"),
-    ("Cboe Europe", "Euro Stoxx 50", "^STOXX50E", "TVC:SX5E"),
+    ("NYSE", "S&P 500", "^GSPC", "FOREXCOM:SPXUSD"),
+    ("NASDAQ", "Nasdaq 100", "^NDX", "FOREXCOM:NSXUSD"),
+    ("BMV", "IPC México", "^MXX", "AMEX:EWW"),
+    ("Cboe Europe", "Euro Stoxx 50", "^STOXX50E", "FOREXCOM:EU50"),
 ]
 
 def fetch(sym):
@@ -42,7 +42,7 @@ def card(b, nome, tv, r):
 def render(data, html):
     cards = "".join(card(b, n, tv, data["indices"].get(b)) for b, n, _, tv in IDX)
     upd = data.get("atualizado_em", "")
-    block = f'<!--IDX-->{cards}<p class="ixn">Fechamentos atualizados automaticamente em {upd} (Brasília). Variação de hoje ao vivo pela TradingView.</p><!--/IDX-->'
+    block = f'<!--IDX-->{cards}<p class="ixn">Fechamentos atualizados automaticamente em {upd} (Brasília). Variação de hoje ao vivo pela TradingView: Ibovespa direto da B3 (pode ter atraso de até 15 min); S&amp;P 500, Nasdaq 100 e Euro Stoxx 50 por CFD, que negocia quase 24h, então a variação pode diferir um pouco da do índice oficial; México pelo ETF EWW (iShares México, em dólar, negociado em Nova York), porque o IPC não é liberado no widget gratuito.</p><!--/IDX-->'
     return re.sub(r"<!--IDX-->.*?<!--/IDX-->", lambda m: block, html, flags=re.S)
 
 if __name__ == "__main__":

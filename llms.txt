@@ -11,4 +11,4 @@
 - [Tabela completa em HTML](index.html): todas as linhas estão no HTML da página.
 - [CSV](acoes.csv): colunas Nome, Bolsa, Codigo, Ramo de Atividade, Horario Brasilia (nov a mar), Horario Brasilia (mar a nov).
 - [JSON](acoes.json): uma ação por linha, campos nome, bolsa, codigo, ramo, horario_brasilia_nov_mar, horario_brasilia_mar_nov.
-- [Índices](indices.json): fechamento e variação % do último pregão de Ibovespa, S&P 500, Nasdaq Composite, IPC México e Euro Stoxx 50 (atualizado automaticamente).
+- [Índices](indices.json): fechamento e variação % do último pregão de Ibovespa, S&P 500, Nasdaq 100, IPC México e Euro Stoxx 50 (atualizado automaticamente).
