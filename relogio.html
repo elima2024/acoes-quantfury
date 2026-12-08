@@ -49,7 +49,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px}
 <header class="hero"><div class="in">
 <nav class="top" aria-label="Navegação"><a href="./">← Ações negociadas na Quantfury</a></nav>
 <h1>Relógio dos índices</h1>
-<p>Horário de negociação, em Brasília, dos índices futuros disponíveis na Quantfury. O anel fica laranja quando o índice está aberto agora.</p>
+<p>Abertura e fechamento oficiais do pregão de cada índice disponível na Quantfury, em horário de Brasília. O anel fica laranja quando o pregão está aberto agora.</p>
 <div class="wrap">
 <div class="dial"><svg id="c" viewBox="0 0 640 640" role="img" aria-label="Relógio de 24 horas com o horário de cada índice"></svg>
 <div class="clock" id="hr">--:--:--</div></div>
@@ -57,18 +57,18 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px}
 </div>
 </div></header>
 <footer class="foot"><div class="in">
-<p>Horários aproximados dos contratos futuros, convertidos para Brasília (UTC-3). Eles mudam quando os EUA ou a Europa entram ou saem do horário de verão; o relógio troca sozinho entre "nov a mar" e "mar a nov". Feriados não estão considerados. Confirme sempre no app da Quantfury.</p>
+<p>Horário do pregão à vista na bolsa de origem de cada índice, convertido para Brasília (UTC-3). Os contratos futuros da Quantfury negociam por mais tempo que isso. O Nikkei tem pausa de almoço das 23:30 às 00:30 de Brasília. Eles mudam quando os EUA ou a Europa entram ou saem do horário de verão; o relógio troca sozinho entre "nov a mar" e "mar a nov". Feriados não estão considerados. Confirme sempre no app da Quantfury.</p>
 <p>Site independente, sem vínculo com a Quantfury.</p>
 </div></footer>
 <script>
 {
 const IX=[
- ["Ibovespa","INDZ26","B3",["09:00","18:25"],["09:00","18:25"]],
- ["S&P 500","ESZ6","CME",["20:00","19:00"],["19:00","18:00"]],
- ["Nasdaq 100","NQZ6","CME",["20:00","19:00"],["19:00","18:00"]],
- ["DAX","FDAXZ6","Eurex",["21:10","18:00"],["20:10","17:00"]],
- ["CAC 40","FCEZ6","Euronext",["04:00","18:00"],["03:00","17:00"]],
- ["Nikkei 225","NIYH7","CME",["20:00","19:00"],["19:00","18:00"]]];
+ ["Ibovespa","INDZ26","B3 (São Paulo)",["10:00","18:00"],["10:00","17:00"]],
+ ["S&P 500","ESZ6","NYSE (Nova York)",["11:30","18:00"],["10:30","17:00"]],
+ ["Nasdaq 100","NQZ6","Nasdaq (Nova York)",["11:30","18:00"],["10:30","17:00"]],
+ ["DAX","FDAXZ6","Xetra (Frankfurt)",["05:00","13:30"],["04:00","12:30"]],
+ ["CAC 40","FCEZ6","Euronext (Paris)",["05:00","13:30"],["04:00","12:30"]],
+ ["Nikkei 225","NIYH7","Bolsa de Tóquio",["21:00","03:30"],["21:00","03:30"]]];
 const m=s=>{const[a,b]=s.split(':');return a*60+ +b};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 // data e hora de Brasília (UTC-3, sem horário de verão)
