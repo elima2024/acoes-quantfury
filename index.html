@@ -2054,7 +2054,7 @@ function apply(){
   let n=0;
   for(const r of rows){
     let ok=(!b||r.dataset.b===b)&&(!s||r.dataset.s===s)&&(!q||r._k.includes(q));
-    if(ok&&t!==null){const[a,z]=r._h[p];ok=!closed&&t>=a&&t<z}
+    if(ok&&t!==null){const[a,z]=r._h[p];ok=!closed&&(a<z?t>=a&&t<z:t>=a||t<z)}
     r.classList.toggle('off',!ok);if(ok)n++;
   }
   $('cnt').innerHTML=`Mostrando <b>${n}</b> de ${rows.length} linhas (1900 ações e 6 índices)`+(t!==null?` · horários de ${lab[p]}`:'')+(closed?' · fim de semana: bolsas fechadas':'');
