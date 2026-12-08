@@ -49,7 +49,8 @@ h1,h2,b{font-family:"Space Grotesk",Inter,sans-serif}
 .board{margin-top:22px;background:#04140b;border-radius:10px;padding:14px 16px 10px;color:#eafaf2}
 .board h2{font-size:17px;margin:0 0 2px}
 .board .note{font-size:13px;opacity:.8;margin:0 0 8px}
-.fig{position:relative;min-height:520px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:520px}
+.eu{font-size:12px;color:#ffd23f;margin:6px 0 0}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 </style>
 <header class="band hero"><div class="in">
 <nav class="navtop" aria-label="Páginas"><a href="relogio.html">Relógio dos índices</a></nav>
@@ -62,6 +63,7 @@ h1,h2,b{font-family:"Space Grotesk",Inter,sans-serif}
 <h2 id="bt">Pregões em hora de Brasília</h2>
 <p class="note" id="bn"></p>
 <div class="fig"><svg id="tl" role="img" aria-label="Janela de negociação de cada bolsa em horário de Brasília"></svg></div>
+<p class="eu">Cboe Europe — ações de: (Alemanha 80, França 74, Itália 34, Espanha 33, Holanda 29, Finlândia 16, Bélgica 11, Áustria 10, Irlanda 6, Portugal 5)</p>
 </div>
 </div></header>
 
@@ -2077,13 +2079,14 @@ function draw(){
   const sep=T+5*rh;g+=`<line x1="8" x2="${W-R}" y1="${sep}" y2="${sep}" stroke="#eafaf2" stroke-opacity=".35" stroke-dasharray="4 4"/>`;
   X.forEach((e,i)=>{const[a,z]=e[1+p].map(m),y=T+i*rh,wrap=a>z,inside=wrap?(b.min>=a||b.min<z):(b.min>=a&&b.min<z),open=b.wd>0&&b.wd<6&&inside;
     const nm=sm&&e[3]?e[0].replace(/^.*\((.*)\)$/,'$1'):e[0];
-    const pais=sm&&e[0]==="Cboe Europe"?"Europa":(PAIS[e[0]]||"");
+    const pais=e[0]==="Cboe Europe"?"Europa":(PAIS[e[0]]||"");
     g+=`<text x="${L-10}" y="${y+rh/2-1}" fill="#eafaf2" font-size="${sm?12:13}" text-anchor="end" font-family="Space Grotesk, Inter, sans-serif">${nm.replace(/&/g,'&amp;')}</text>`+
-       `<text x="${L-10}" y="${y+rh/2+12}" fill="#9fd8b8" font-size="${sm?10:11}" text-anchor="end">(${pais.replace(/&/g,'&amp;')})</text>`;
+       `<text x="${L-10}" y="${y+rh/2+12}" fill="#ffd23f" font-size="${sm?10:11}" text-anchor="end">(${pais.replace(/&/g,'&amp;')})</text>`;
     const seg=wrap?[[a,h1],[h0,z]]:[[a,z]];
     for(const[s,f]of seg)g+=`<rect x="${x(s)}" y="${y+rh*.18}" width="${Math.max(2,x(f)-x(s))}" height="${rh*.64}" rx="5" fill="${e[3]?'#2fd08a':'#00a862'}" fill-opacity="${open?1:.5}"/>`;
     const tx=wrap?x(h0)+8:x(a)+8;
-    if(!sm)g+=`<text x="${tx}" y="${y+rh/2+5}" fill="#04140b" font-size="12" font-weight="600">${e[1+p].join('–')}</text>`});
+    if(!sm)g+=`<text x="${tx}" y="${y+rh/2+5}" fill="#04140b" font-size="12" font-weight="600">${e[1+p].join('–')}</text>`;
+    if(!sm&&e[0]==="Cboe Europe"){const xe=x(z)+10;g+=`<text x="${xe}" y="${y+rh/2-1}" fill="#ffd23f" font-size="11">(Alemanha, França, Itália, Espanha, Holanda,</text><text x="${xe}" y="${y+rh/2+12}" fill="#ffd23f" font-size="11">Finlândia, Bélgica, Áustria, Irlanda, Portugal)</text>`}});
   {const xx=x(b.min);g+=`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${H-B}" stroke="#ffd23f" stroke-width="2"/>`}
   svg.innerHTML=g;
   const hm=String(b.min/60|0).padStart(2,'0')+':'+String(b.min%60).padStart(2,'0');
