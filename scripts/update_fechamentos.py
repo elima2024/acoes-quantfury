@@ -1,11 +1,11 @@
 """Grava a variação % do último pregão encerrado de cada ação (coluna "Fech. anterior")."""
-import json, re
+import json, re, html as H
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import yfinance as yf
 
 html = open("index.html", encoding="utf-8").read()
-syms = sorted(set(re.findall(r'data-y="([^"]+)"', html)))
+syms = sorted(set(H.unescape(x) for x in re.findall(r'data-y="([^"]+)"', html)))
 hoje = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
 res = {}
 for i in range(0, len(syms), 200):
@@ -20,6 +20,16 @@ for i in range(0, len(syms), 200):
                 res[s] = {"data": c.index[-1].date().isoformat(), "pct": round((c.iloc[-1] / c.iloc[-2] - 1) * 100, 2)}
         except Exception:
             pass
+# segunda tentativa, uma a uma, para as que falharam no lote
+for s in [x for x in syms if x not in res]:
+    try:
+        c = yf.download(s, period="12d", interval="1d", auto_adjust=False, progress=False)["Close"].dropna()
+        if hasattr(c, "columns"): c = c.iloc[:, 0]
+        c = c[[d.date() < hoje for d in c.index]]
+        if len(c) >= 2:
+            res[s] = {"data": c.index[-1].date().isoformat(), "pct": round((float(c.iloc[-1]) / float(c.iloc[-2]) - 1) * 100, 2)}
+    except Exception:
+        pass
 print(f"{len(res)} de {len(syms)} ações com fechamento")
 
 def fp(v):
@@ -28,7 +38,7 @@ def fp(v):
     return f'<span class="{cls}">{s}%</span>'
 
 def sub(m):
-    y = m.group(2)
+    y = H.unescape(m.group(2))
     r = res.get(y)
     if not r:
         return m.group(1) + '<td class="fc" data-v=""><span class="na">—</span></td>'
