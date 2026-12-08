@@ -13,10 +13,10 @@
    "variacao_pct": -1.02
   },
   "NASDAQ": {
-   "indice": "Nasdaq Composite",
+   "indice": "Nasdaq 100",
    "data": "2026-12-07",
-   "fechamento": 23826.04,
-   "variacao_pct": -1.49
+   "fechamento": 26454.18,
+   "variacao_pct": -1.64
   },
   "BMV": {
    "indice": "IPC México",
@@ -31,5 +31,5 @@
    "variacao_pct": -0.21
   }
  },
- "atualizado_em": "08/12/2026 06:03"
+ "atualizado_em": "08/12/2026 06:07"
 }
