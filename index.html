@@ -35,6 +35,14 @@ h1,h2,b{font-family:"Space Grotesk",Inter,sans-serif}
 .stats li{background:#04140b;color:#eafaf2;padding:12px 14px;border-radius:8px}
 .stats b{display:block;font-size:28px;line-height:1.1}
 .stats span{font-size:13px;opacity:.85}
+.ixs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:22px}
+.ix{background:#04140b;color:#eafaf2;border-radius:10px;padding:12px 14px 6px;display:flex;flex-direction:column}
+.ixh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ixh b{font-size:17px}.ixh span{font-size:13px;opacity:.75}
+.yd{font-size:13px;margin:6px 0 4px;opacity:.95}
+.yd .up{color:#5ee6a1}.yd .down{color:#ff8a80}
+.tv{min-height:70px;margin:0 -6px}
+.ixn{grid-column:1/-1;font-size:13px;margin:0;color:#04140b}
 .board{margin-top:22px;background:#04140b;border-radius:10px;padding:14px 16px 10px;color:#eafaf2}
 .board h2{font-size:17px;margin:0 0 2px}
 .board .note{font-size:13px;opacity:.8;margin:0 0 8px}
@@ -44,6 +52,8 @@ h1,h2,b{font-family:"Space Grotesk",Inter,sans-serif}
 <h1>Ações negociadas na Quantfury</h1>
 <p>Todas as 1900 ações da lista publicada pela Quantfury, com bolsa, código, ramo de atividade e horário para operar em Brasília. Use os filtros ou baixe os dados.</p>
 <ul class="stats"><li><b>76</b><span>B3 (Brasil)</span></li><li><b>955</b><span>NYSE (EUA)</span></li><li><b>540</b><span>NASDAQ (EUA)</span></li><li><b>31</b><span>BMV (México)</span></li><li><b>298</b><span>Cboe Europe (Europa)</span></li><li><b>1900</b><span>Total</span></li></ul>
+<h2 style="font-size:22px;margin:26px 0 0">Índices de cada bolsa</h2>
+<div class="ixs"><!--IDX--><div class="ix"><div class="ixh"><b>Ibovespa</b><span>B3</span></div><p class="yd">Fechamento do último pregão: indisponível</p><div class="tv" data-sym="BMFBOVESPA:IBOV"></div></div><div class="ix"><div class="ixh"><b>S&P 500</b><span>NYSE</span></div><p class="yd">Fechamento do último pregão: indisponível</p><div class="tv" data-sym="SP:SPX"></div></div><div class="ix"><div class="ixh"><b>Nasdaq Composite</b><span>NASDAQ</span></div><p class="yd">Fechamento do último pregão: indisponível</p><div class="tv" data-sym="NASDAQ:IXIC"></div></div><div class="ix"><div class="ixh"><b>IPC México</b><span>BMV</span></div><p class="yd">Fechamento do último pregão: indisponível</p><div class="tv" data-sym="BMV:ME"></div></div><div class="ix"><div class="ixh"><b>Euro Stoxx 50</b><span>Cboe Europe</span></div><p class="yd">Fechamento do último pregão: indisponível</p><div class="tv" data-sym="TVC:SX5E"></div></div><p class="ixn">Fechamentos atualizados automaticamente em — (Brasília). Variação de hoje ao vivo pela TradingView.</p><!--/IDX--></div>
 <div class="board">
 <h2 id="bt">Pregões em hora de Brasília</h2>
 <p class="note" id="bn"></p>
@@ -2056,6 +2066,8 @@ function draw(){
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
 setInterval(draw,60000);
+const tvs=()=>{for(const el of document.querySelectorAll('.tv')){if(el.dataset.done)continue;el.dataset.done=1;const c=document.createElement('div');c.className='tradingview-widget-container';c.innerHTML='<div class="tradingview-widget-container__widget"></div>';const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';s.async=true;s.text=JSON.stringify({symbol:el.dataset.sym,width:'100%',isTransparent:true,colorTheme:'dark',locale:'br'});c.appendChild(s);el.appendChild(c)}};
+tvs();
 apply();
 }
 </script>
