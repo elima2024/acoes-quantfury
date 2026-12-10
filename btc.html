@@ -98,6 +98,13 @@ main{padding:18px max(4vw,16px) 30px}
 <section class="mx"><h2>Todos os tempos gráficos</h2><p id="mxp">Sinal de cada indicador em cada tempo gráfico. Atualiza a cada minuto.</p>
 <div class="scroll"><table class="mt" id="mt"><thead></thead><tbody></tbody></table></div></section>
 
+<style>
+.wh{margin-top:30px;background:var(--card);color:#eafaf2;border-radius:14px;padding:16px}
+.wh h2{margin:0 0 4px;font-size:22px}.wh p{margin:0 0 8px;font-size:13px;color:#9fd8b8}
+.wh svg{display:block;width:100%;max-width:720px;height:auto;margin:auto}
+</style>
+<section class="wh" aria-live="polite"><h2 id="wht">Roda dos indicadores · 1 hora</h2><p>Cada fatia é um indicador. Começa às 12 horas (topo) e segue no sentido horário, do mais importante para o menos importante. Verde = alta, vermelho = baixa, cinza = neutro. Usa o tempo gráfico escolhido nos botões acima.</p>
+<svg id="wheel" viewBox="0 0 720 720" role="img" aria-label="Roda com o sinal de cada indicador"></svg></section>
 <section class="src">
 <p><b>Como ler:</b> Alta = o indicador aponta tendência de alta; Baixa = tendência de baixa; Neutro = sem direção clara. O resumo conta quantos indicadores estão em alta e em baixa. Os cálculos usam o candle atual (ainda em formação), por isso o sinal pode mudar até o candle fechar. Isto é informação técnica automática, não é recomendação de compra ou venda.</p>
 <p><b>Regras usadas:</b> Médias (MMS e MME): preço acima = alta, abaixo = baixa (dentro de 0,1% = neutro). Cruzamento MME 9/21: MME9 acima da MME21 = alta. MACD (12,26,9): linha acima do sinal = alta. RSI (14): acima de 55 = alta, abaixo de 45 = baixa. Estocástico (14,3,3): %K acima de %D = alta (acima de 80 ou abaixo de 20 = zona extrema, neutro). SAR parabólico (0,02/0,2): pontos abaixo do preço = alta. SuperTrend (10, 3): direção da linha. HiLo Activator (10): fechamento acima da média das máximas = alta, abaixo da média das mínimas = baixa. ADX/DMI (14): +DI acima de −DI com ADX acima de 20 = alta (ADX abaixo de 20 = sem tendência). Bollinger (20, 2): acima da média central = alta. Ichimoku: preço acima da nuvem = alta, dentro = neutro. CCI (20): acima de +100 = alta, abaixo de −100 = baixa. VWAP do dia: preço acima = alta.</p>
@@ -169,13 +176,25 @@ let cur='1h';
 const tb=$('tfs');for(const[k,lab]of TF){const b=document.createElement('button');b.className='tf';b.textContent=lab;b.dataset.k=k;b.setAttribute('aria-pressed',k===cur);b.addEventListener('click',()=>{cur=k;for(const x of tb.querySelectorAll('.tf'))x.setAttribute('aria-pressed',x.dataset.k===cur);cards()});tb.appendChild(b)}
 const rb=document.createElement('button');rb.className='rb';rb.type='button';rb.textContent='↻ Atualizar';rb.addEventListener('click',async()=>{rb.disabled=true;rb.textContent='Atualizando…';await Promise.all([price(),cards(),matrix(),days()]);rb.disabled=false;rb.textContent='↻ Atualizar'});tb.appendChild(rb);
 const stl=document.createElement('span');stl.className='st';stl.id='stl';tb.appendChild(stl);
+const ORD=["MME 200","MME 50","MACD (12,26,9)","RSI (14)","SuperTrend (10,3)","ADX / DMI (14)","Ichimoku (nuvem)","MMS 200","MME 21","Cruzamento MME 9/21","SAR parabólico","Bandas de Bollinger (20,2)","Estocástico (14,3,3)","HiLo Activator (10)","VWAP do dia","MME 100","MMS 50","MMS 20","MME 9","CCI (20)"];
+const SHORT={"MACD (12,26,9)":"MACD","RSI (14)":"RSI","SuperTrend (10,3)":"SuperTrend","ADX / DMI (14)":"ADX/DMI","Ichimoku (nuvem)":"Ichimoku","Cruzamento MME 9/21":"Cruz. MME 9/21","SAR parabólico":"SAR","Bandas de Bollinger (20,2)":"Bollinger","Estocástico (14,3,3)":"Estocástico","HiLo Activator (10)":"HiLo","VWAP do dia":"VWAP","CCI (20)":"CCI"};
+function wheel(r,lab){const W=$('wheel'),C=360,R=340,r0=110,list=ORD.map(n=>r.find(x=>x.n===n)).filter(Boolean),N=list.length,st=2*Math.PI/N;
+  const P=(rad,a)=>[C+rad*Math.sin(a),C-rad*Math.cos(a)];let g='';
+  list.forEach((x,i)=>{const a0=i*st,a1=(i+1)*st,[x1,y1]=P(R,a0),[x2,y2]=P(R,a1),[x3,y3]=P(r0,a1),[x4,y4]=P(r0,a0),col=x.s===1?'#1fa968':x.s===-1?'#d64545':'#5c7d6b';
+    g+=`<path d="M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r0} ${r0} 0 0 0 ${x4} ${y4}Z" fill="${col}" stroke="#04140b" stroke-width="2"/>`;
+    const am=(a0+a1)/2,deg=am*180/Math.PI-90,flip=am>Math.PI,[tx,ty]=P((R+r0)/2,am),rot=flip?deg+180:deg;
+    g+=`<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${rot.toFixed(1)})"><text text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Space Grotesk, Inter, sans-serif" y="-3">${SHORT[x.n]||x.n}</text><text text-anchor="middle" fill="#eafaf2" font-size="12" y="13">${x.s===1?'Alta':x.s===-1?'Baixa':'Neutro'}</text></g>`;
+    const[nx,ny]=P(R+14,am);g+=`<text x="${nx.toFixed(1)}" y="${(ny+4).toFixed(1)}" text-anchor="middle" fill="#9fd8b8" font-size="12">${i+1}</text>`});
+  const a=list.filter(x=>x.s===1).length,b=list.filter(x=>x.s===-1).length;
+  g+=`<circle cx="${C}" cy="${C}" r="${r0-6}" fill="#0b2418"/><text x="${C}" y="${C-14}" text-anchor="middle" fill="#9fd8b8" font-size="14">${lab}</text><text x="${C}" y="${C+14}" text-anchor="middle" fill="#5ee6a1" font-size="22" font-weight="700" font-family="Space Grotesk, sans-serif">${a} alta</text><text x="${C}" y="${C+40}" text-anchor="middle" fill="#ff8a80" font-size="22" font-weight="700" font-family="Space Grotesk, sans-serif">${b} baixa</text>`;
+  W.innerHTML=g;$('wht').textContent='Roda dos indicadores · '+lab}
 async function cards(){const tf=cur,lab=TF.find(x=>x[0]===tf)[1];try{const d=await kl(tf,500);if(tf!==cur)return;const r=analyze(d,tf);
   const a=r.filter(x=>x.s===1).length,b=r.filter(x=>x.s===-1).length,n=r.length-a-b;
   $('sumt').textContent='Resumo · '+lab;$('sump').textContent=`${a} em alta · ${b} em baixa · ${n} neutros, de ${r.length} indicadores`;
   $('sbar').innerHTML=`<i style="width:${a/r.length*100}%;background:#2fd08a"></i><i style="width:${n/r.length*100}%;background:#5c7d6b"></i><i style="width:${b/r.length*100}%;background:#ff6b6b"></i>`;
   const v=a-b>=r.length*.25?['up','Tendência de alta']:b-a>=r.length*.25?['down','Tendência de baixa']:['nt','Neutro'];$('verd').className='verd '+v[0];$('verd').textContent=v[1];
   let g='';for(const grp of['Osciladores','Tendência','Médias móveis']){g+=`<div class="col"><h2 class="grp">${grp==='Tendência'?'Tendências':grp==='Médias móveis'?'Médias':grp}</h2>`;for(const x of r.filter(y=>y.g===grp)){const t=TAG[x.s];g+=`<article class="cd ${t[0]}"><h3>${x.n}<span class="tag ${t[0]}">${t[1]}</span></h3><div class="v">${x.v}</div><div class="w">${x.w}</div></article>`}g+='</div>'}
-  $('cards').innerHTML=g;$('stl').textContent='Cards atualizados às '+new Date(Date.now()-3*3600e3).toISOString().slice(11,19)+' (Brasília), a cada 15 segundos'}catch(e){$('sump').textContent='Sem conexão com a Binance agora.'}}
+  $('cards').innerHTML=g;wheel(r,lab);$('stl').textContent='Cards atualizados às '+new Date(Date.now()-3*3600e3).toISOString().slice(11,19)+' (Brasília), a cada 15 segundos'}catch(e){$('sump').textContent='Sem conexão com a Binance agora.'}}
 // ---------- matriz ----------
 async function matrix(){try{const res=await Promise.all(TF.map(([k])=>kl(k,500).then(d=>analyze(d,k)).catch(()=>null)));
   const names=[];for(const r of res)if(r)for(const x of r)if(!names.includes(x.n))names.push(x.n);
