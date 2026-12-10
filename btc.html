@@ -105,6 +105,26 @@ main{padding:18px max(4vw,16px) 30px}
 </style>
 <section class="wh" aria-live="polite"><h2 id="wht">Roda dos indicadores · 1 hora</h2><p>Cada fatia é um indicador. Começa às 12 horas (topo) e segue no sentido horário, do mais importante para o menos importante. Verde = alta, vermelho = baixa, cinza = neutro. Usa o tempo gráfico escolhido nos botões acima.</p>
 <svg id="wheel" viewBox="0 0 720 720" role="img" aria-label="Roda com o sinal de cada indicador"></svg></section>
+<style>
+.tr{margin-top:30px}
+.tr h2{font-size:22px;margin:0 0 4px}.tr>p{margin:0 0 10px;font-size:13px;color:var(--mut);max-width:95ch}
+.ban{border-radius:12px;padding:14px 18px;margin-bottom:12px;font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:700;text-align:center;background:#2b3a32;color:#eafaf2}
+.ban small{display:block;font-family:Inter,sans-serif;font-size:13px;font-weight:400;margin-top:2px;opacity:.9}
+.ban.L{background:#0f6b3d}.ban.S{background:#8f2424}
+.tt2{border-collapse:collapse;width:100%;font-size:13.5px;min-width:820px}
+.tt2 th{font-size:12px;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:2px solid var(--ink);text-align:center;white-space:nowrap}
+.tt2 td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.tt2 td:first-child,.tt2 th:first-child{text-align:left;font-weight:600}
+.sig{display:inline-block;min-width:96px;padding:6px 10px;border-radius:8px;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:15px;color:#fff}
+.sig.L{background:#1a9a5c}.sig.S{background:#c73b3b}.sig.W{background:#5c7d6b}
+.ok{color:light-dark(#0a8a4c,#5ee6a1);font-weight:700}.no{color:light-dark(#c62828,#ff8a80);font-weight:700}.mid{color:var(--mut)}
+</style>
+<section class="tr"><h2>Sinal de trade por tempo gráfico</h2>
+<p>LONG (verde) ou SHORT (vermelho) só aparece quando os critérios abaixo concordam; quando não concordam, aparece AGUARDAR (cinza). A ideia é entrar só quando vários tempos gráficos estiverem indicando o mesmo lado.</p>
+<div class="ban" id="ban">Calculando…</div>
+<div class="scroll"><table class="tt2" id="tt2"><thead><tr><th>Tempo gráfico</th><th>Sinal</th><th>Força do placar</th><th>Alta × Baixa × Neutro</th><th>Tendência (MME 50 + SuperTrend)</th><th>Momento (MACD)</th><th>Força (ADX)</th><th>Tempo maior confirma?</th></tr></thead><tbody></tbody></table></div>
+<p style="margin-top:10px;font-size:13px;color:var(--mut);max-width:95ch"><b>Critérios:</b> 1) Placar ponderado: cada indicador vale mais quanto mais alto está na ordem de importância da roda (MME 200 vale 20, CCI vale 1); o placar vai de −100% (tudo em baixa) a +100% (tudo em alta). 2) LONG exige placar de pelo menos +25%, MME 50 e SuperTrend em alta, MACD em alta e ADX não apontando contra. 3) SHORT é o espelho: placar de −25% ou menos, MME 50 e SuperTrend em baixa, MACD em baixa e ADX não apontando a favor da alta. 4) Faltando qualquer um, AGUARDAR. "Tempo maior confirma" compara com o tempo gráfico seguinte (ex.: 15 min com 30 min). Os tempos curtos (1 e 5 min) mudam rápido e servem para o momento da entrada, não para a direção. Leitura técnica automática, não é recomendação de investimento; use stop.</p>
+</section>
 <section class="src">
 <p><b>Como ler:</b> Alta = o indicador aponta tendência de alta; Baixa = tendência de baixa; Neutro = sem direção clara. O resumo conta quantos indicadores estão em alta e em baixa. Os cálculos usam o candle atual (ainda em formação), por isso o sinal pode mudar até o candle fechar. Isto é informação técnica automática, não é recomendação de compra ou venda.</p>
 <p><b>Regras usadas:</b> Médias (MMS e MME): preço acima = alta, abaixo = baixa (dentro de 0,1% = neutro). Cruzamento MME 9/21: MME9 acima da MME21 = alta. MACD (12,26,9): linha acima do sinal = alta. RSI (14): acima de 55 = alta, abaixo de 45 = baixa. Estocástico (14,3,3): %K acima de %D = alta (acima de 80 ou abaixo de 20 = zona extrema, neutro). SAR parabólico (0,02/0,2): pontos abaixo do preço = alta. SuperTrend (10, 3): direção da linha. HiLo Activator (10): fechamento acima da média das máximas = alta, abaixo da média das mínimas = baixa. ADX/DMI (14): +DI acima de −DI com ADX acima de 20 = alta (ADX abaixo de 20 = sem tendência). Bollinger (20, 2): acima da média central = alta. Ichimoku: preço acima da nuvem = alta, dentro = neutro. CCI (20): acima de +100 = alta, abaixo de −100 = baixa. VWAP do dia: preço acima = alta.</p>
@@ -196,12 +216,26 @@ async function cards(){const tf=cur,lab=TF.find(x=>x[0]===tf)[1];try{const d=awa
   let g='';for(const grp of['Osciladores','Tendência','Médias móveis']){g+=`<div class="col"><h2 class="grp">${grp==='Tendência'?'Tendências':grp==='Médias móveis'?'Médias':grp}</h2>`;for(const x of r.filter(y=>y.g===grp)){const t=TAG[x.s];g+=`<article class="cd ${t[0]}"><h3>${x.n}<span class="tag ${t[0]}">${t[1]}</span></h3><div class="v">${x.v}</div><div class="w">${x.w}</div></article>`}g+='</div>'}
   $('cards').innerHTML=g;wheel(r,lab);$('stl').textContent='Cards atualizados às '+new Date(Date.now()-3*3600e3).toISOString().slice(11,19)+' (Brasília), a cada 15 segundos'}catch(e){$('sump').textContent='Sem conexão com a Binance agora.'}}
 // ---------- matriz ----------
+function decide(r){if(!r)return null;const S=n=>(r.find(x=>x.n===n)||{s:0}).s;let sw=0,tw=0;r.forEach(x=>{const i=ORD.indexOf(x.n),w=i<0?1:20-i;sw+=w*x.s;tw+=w});
+  const sc=Math.round(sw/tw*100),a=r.filter(x=>x.s===1).length,b=r.filter(x=>x.s===-1).length,mme=S('MME 50'),st=S('SuperTrend (10,3)'),mc=S('MACD (12,26,9)'),ad=S('ADX / DMI (14)');
+  let d='W';if(sc>=25&&mme===1&&st===1&&mc===1&&ad!==-1)d='L';else if(sc<=-25&&mme===-1&&st===-1&&mc===-1&&ad!==1)d='S';
+  return{d,sc,a,b,n:r.length-a-b,tr:mme===st?mme:0,mc,ad}}
+function trade(res){const ds=res.map(decide),lab={L:'LONG',S:'SHORT',W:'AGUARDAR'},yn=v=>v===1?'<span class="ok">Alta</span>':v===-1?'<span class="no">Baixa</span>':'<span class="mid">Neutro</span>';
+  let rows='';ds.forEach((x,i)=>{if(!x){rows+=`<tr><td>${TF[i][1]}</td><td colspan="7" class="mid">sem dados</td></tr>`;return}const nx=ds[i+1];const conf=!nx?'<span class="mid">— (maior tempo)</span>':x.d==='W'?'<span class="mid">—</span>':nx.d===x.d?'<span class="ok">Sim</span>':'<span class="no">Não</span>';
+    rows+=`<tr><td>${TF[i][1]}</td><td><span class="sig ${x.d}">${lab[x.d]}</span></td><td><span class="${x.sc>0?'ok':x.sc<0?'no':'mid'}">${x.sc>0?'+':''}${x.sc}%</span></td><td>${x.a} × ${x.b} × ${x.n}</td><td>${yn(x.tr)}</td><td>${yn(x.mc)}</td><td>${x.ad===0?'<span class="mid">fraca</span>':yn(x.ad)}</td><td>${conf}</td></tr>`});
+  $('tt2').tBodies[0].innerHTML=rows;
+  const v=ds.filter(Boolean),L=v.filter(x=>x.d==='L').length,Sn=v.filter(x=>x.d==='S').length,core=ds.slice(2,6).filter(Boolean),cL=core.every(x=>x.d==='L'),cS=core.every(x=>x.d==='S'),ban=$('ban');
+  if(L===v.length){ban.className='ban L';ban.innerHTML='TODOS OS TEMPOS EM LONG<small>Todos os tempos gráficos indicam compra.</small>'}
+  else if(Sn===v.length){ban.className='ban S';ban.innerHTML='TODOS OS TEMPOS EM SHORT<small>Todos os tempos gráficos indicam venda.</small>'}
+  else if(cL){ban.className='ban L';ban.innerHTML=`LONG alinhado de 15 min a 4 horas<small>${L} de ${v.length} tempos em LONG, ${Sn} em SHORT.</small>`}
+  else if(cS){ban.className='ban S';ban.innerHTML=`SHORT alinhado de 15 min a 4 horas<small>${Sn} de ${v.length} tempos em SHORT, ${L} em LONG.</small>`}
+  else{ban.className='ban';ban.innerHTML=`SEM ALINHAMENTO · AGUARDAR<small>${L} tempos em LONG, ${Sn} em SHORT, ${v.length-L-Sn} aguardando.</small>`}}
 async function matrix(){try{const res=await Promise.all(TF.map(([k])=>kl(k,500).then(d=>analyze(d,k)).catch(()=>null)));
   const names=[];for(const r of res)if(r)for(const x of r)if(!names.includes(x.n))names.push(x.n);
   const th='<tr><th>Indicador</th>'+TF.map(x=>`<th>${x[1]}</th>`).join('')+'</tr>';
   let rows='';for(const n of names){rows+=`<tr><td>${n}</td>`+res.map(r=>{const x=r&&r.find(y=>y.n===n);if(!x)return'<td class="n">—</td>';const t=TAG[x.s];return`<td class="${t[0]}">${t[1]}</td>`}).join('')+'</tr>'}
   rows+='<tr class="tot"><td>Resumo (alta × baixa)</td>'+res.map(r=>{if(!r)return'<td class="n">—</td>';const a=r.filter(x=>x.s===1).length,b=r.filter(x=>x.s===-1).length;const c=a-b>=r.length*.25?'a':b-a>=r.length*.25?'b':'n';return`<td class="${c}">${TAG[c==='a'?1:c==='b'?-1:0][1]}<br><small>${a}×${b}</small></td>`}).join('')+'</tr>';
-  $('mt').tHead.innerHTML=th;$('mt').tBodies[0].innerHTML=rows;$('mxp').textContent='Sinal de cada indicador em cada tempo gráfico. Atualizado às '+new Date(Date.now()-3*3600e3).toISOString().slice(11,19)+' (Brasília), a cada minuto.'}catch(e){}}
+  trade(res);$('mt').tHead.innerHTML=th;$('mt').tBodies[0].innerHTML=rows;$('mxp').textContent='Sinal de cada indicador em cada tempo gráfico. Atualizado às '+new Date(Date.now()-3*3600e3).toISOString().slice(11,19)+' (Brasília), a cada minuto.'}catch(e){}}
 price();days();cards();matrix();
 setInterval(()=>{if(!document.hidden){price();cards()}},15000);
 setInterval(()=>{if(!document.hidden)matrix()},60000);
