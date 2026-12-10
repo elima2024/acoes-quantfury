@@ -143,7 +143,7 @@ main{padding:18px max(4vw,16px) 30px}
 <div class="ebox" id="ebox">Calculando…</div>
 <div class="steps" id="steps"></div>
 <div class="lv" id="lv"></div>
-<p class="nt2"><b>Como funciona:</b> 1) Direção: 4 horas e diário precisam indicar o mesmo lado (LONG ou SHORT) na tabela de sinal de trade. 2) Cenário: 1 hora e 15 min não podem estar indicando o lado contrário. 3) Correção: na última hora do gráfico de 5 min o preço precisa ter feito um recuo contra a tendência (RSI abaixo de 40 ou estocástico abaixo de 25 para LONG; RSI acima de 60 ou estocástico acima de 75 para SHORT). 4) Virada: o 5 min volta a favor da tendência (RSI virando, preço de volta acima da MME 9 e histograma do MACD virando). Com os 4 passos ok acende ENTRADA. Stop sugerido: mínima (LONG) ou máxima (SHORT) da última hora no 5 min; alvo = 2 vezes o risco. Atualiza a cada 15 segundos. Leitura técnica automática, não é recomendação de investimento.</p>
+<p class="nt2"><b>Como funciona:</b> 1) Direção: 4 horas e diário precisam indicar o mesmo lado (LONG ou SHORT) na tabela de sinal de trade. 2) Cenário: 1 hora e 15 min não podem estar indicando o lado contrário. 3) Correção: na última hora do gráfico de 5 min o preço precisa ter feito um recuo contra a tendência (RSI abaixo de 40 ou estocástico abaixo de 25 para LONG; RSI acima de 60 ou estocástico acima de 75 para SHORT). 4) Virada: o 5 min volta a favor da tendência (RSI virando, preço de volta acima da MME 9 e histograma do MACD virando). Com os 4 passos ok acende ENTRADA, e a página guarda o preço do candle do sinal: Entrada = fechamento desse candle; Stop = mínima (LONG) ou máxima (SHORT) da hora anterior ao sinal; Objetivo = 2 vezes o risco. Depois classifica: NO TEMPO (sinal com até 10 min e preço andou menos de metade do risco), ATRASADA (até 30 min ou andou até 1 vez o risco: só com posição menor ou esperando voltar à MME 9) e PERDEU A ENTRADA (mais que isso, ou 5 min esticado: RSI acima de 70/abaixo de 30 ou preço a mais de 1,5 ATR da MME 9). Também avisa quando o sinal já bateu no alvo ou no stop. Atualiza a cada 15 segundos. Leitura técnica automática, não é recomendação de investimento.</p>
 </section>
 <section class="tr"><h2>Sinal de trade por tempo gráfico</h2>
 <p>LONG (verde) ou SHORT (vermelho) só aparece quando os critérios abaixo concordam; quando não concordam, aparece AGUARDAR (cinza). A ideia é entrar só quando vários tempos gráficos estiverem indicando o mesmo lado.</p>
@@ -247,28 +247,43 @@ function decide(r){if(!r)return null;const S=n=>(r.find(x=>x.n===n)||{s:0}).s;le
   let d='W';if(sc>=25&&mme===1&&st===1&&mc===1&&ad!==-1)d='L';else if(sc<=-25&&mme===-1&&st===-1&&mc===-1&&ad!==1)d='S';
   return{d,sc,a,b,n:r.length-a-b,tr:mme===st?mme:0,mc,ad}}
 let DS=null;
-async function entry(){if(!DS)return;const D1=DS[6],H4=DS[5],m15=DS[2],h1=DS[4];
-  const dir=D1&&H4&&D1.d===H4.d&&D1.d!=='W'?D1.d:null,opp=dir==='L'?'S':'L';
-  const s1=!!dir,s2=s1&&h1&&m15&&h1.d!==opp&&m15.d!==opp;
-  let s3=false,s4=false,stop=null,px=null,info3='',info4='';
-  try{const d=await kl('5m',300),c=d.c,i=c.length-1;px=c[i];const R=rsi(c),K=stoch(d.h,d.l,c).k,e9=ema(c,9),e12=ema(c,12),e26=ema(c,26),mc=c.map((_,k)=>e12[k]==null||e26[k]==null?null:e12[k]-e26[k]),sg=ema(mc,9),hs=k=>mc[k]-sg[k];
-    const w=12,lo=Math.min(...d.l.slice(i-w,i+1)),hi=Math.max(...d.h.slice(i-w,i+1)),rMin=Math.min(...R.slice(i-w,i)),rMax=Math.max(...R.slice(i-w,i)),kMin=Math.min(...K.slice(i-w,i)),kMax=Math.max(...K.slice(i-w,i));
-    if(dir==='L'){s3=rMin<40||kMin<25;info3=`menor RSI ${fmtN(rMin,0)} · menor estocástico ${fmtN(kMin,0)}`;s4=R[i]>R[i-1]&&c[i]>e9[i]&&hs(i)>hs(i-1);info4=`RSI ${fmtN(R[i],0)} ${R[i]>R[i-1]?'subindo':'caindo'} · preço ${c[i]>e9[i]?'acima':'abaixo'} da MME 9 · MACD ${hs(i)>hs(i-1)?'virando para cima':'ainda caindo'}`;stop=lo}
-    else if(dir==='S'){s3=rMax>60||kMax>75;info3=`maior RSI ${fmtN(rMax,0)} · maior estocástico ${fmtN(kMax,0)}`;s4=R[i]<R[i-1]&&c[i]<e9[i]&&hs(i)<hs(i-1);info4=`RSI ${fmtN(R[i],0)} ${R[i]<R[i-1]?'caindo':'subindo'} · preço ${c[i]<e9[i]?'abaixo':'acima'} da MME 9 · MACD ${hs(i)<hs(i-1)?'virando para baixo':'ainda subindo'}`;stop=hi}
+async function entry(){if(!DS)return;const D1=DS[6],H4=DS[5],m15=DS[2],h1=DS[4],LB={L:'LONG',S:'SHORT',W:'AGUARDAR'};
+  const dir=D1&&H4&&D1.d===H4.d&&D1.d!=='W'?D1.d:null,opp=dir==='L'?'S':'L',s1=!!dir,s2=s1&&h1&&m15&&h1.d!==opp&&m15.d!==opp;
+  let s3=false,s4=false,info3='',info4='',sig=null,px=null,ctx=null;
+  try{const d=await kl('5m',300),c=d.c,h=d.h,l=d.l,i=c.length-1;px=c[i];const R=rsi(c),K=stoch(h,l,c).k,e9=ema(c,9),e12=ema(c,12),e26=ema(c,26),mc=c.map((_,k)=>e12[k]==null||e26[k]==null?null:e12[k]-e26[k]),sg=ema(mc,9),hs=k=>mc[k]-sg[k],atr=rma(trA(h,l,c),14),w=12,L=dir==='L';
+    const pull=k=>{const rr=R.slice(k-w,k),kk=K.slice(k-w,k);return L?(Math.min(...rr)<40||Math.min(...kk)<25):(Math.max(...rr)>60||Math.max(...kk)>75)};
+    const turn=k=>L?(R[k]>R[k-1]&&c[k]>e9[k]&&hs(k)>hs(k-1)):(R[k]<R[k-1]&&c[k]<e9[k]&&hs(k)<hs(k-1));
+    if(dir){const rr=R.slice(i-w,i),kk=K.slice(i-w,i);s3=pull(i);s4=turn(i);
+      info3=L?`menor RSI ${fmtN(Math.min(...rr),0)} · menor estocástico ${fmtN(Math.min(...kk),0)}`:`maior RSI ${fmtN(Math.max(...rr),0)} · maior estocástico ${fmtN(Math.max(...kk),0)}`;
+      info4=`RSI ${fmtN(R[i],0)} ${R[i]>R[i-1]?'subindo':'caindo'} · preço ${c[i]>e9[i]?'acima':'abaixo'} da MME 9 · MACD ${hs(i)>hs(i-1)?'virando para cima':'virando para baixo'}`;
+      // procura o candle do sinal (pegou correção + virada) na última hora; usa o primeiro candle da sequência
+      for(let k=i;k>=i-12;k--){if(pull(k)&&turn(k)&&!(pull(k-1)&&turn(k-1))){sig=k;break}}
+      if(sig!=null){const ent=c[sig],stp=L?Math.min(...l.slice(sig-w,sig+1)):Math.max(...h.slice(sig-w,sig+1)),risk=Math.abs(ent-stp),alv=L?ent+2*risk:ent-2*risk;
+        const after={lo:Math.min(...l.slice(sig+1,i+1).concat([Infinity])),hi:Math.max(...h.slice(sig+1,i+1).concat([-Infinity]))};
+        const hitStop=L?after.lo<=stp:after.hi>=stp,hitAlvo=L?after.hi>=alv:after.lo<=alv,moved=(L?px-ent:ent-px)/risk,age=(i-sig)*5+Math.min(4,Math.max(0,Math.floor((Date.now()-d.t[i])/60000)));
+        const rrNow=L?(alv-px)/(px-stp):(px-alv)/(stp-px),esticado=L?(R[i]>70||px>e9[i]+1.5*atr[i]):(R[i]<30||px<e9[i]-1.5*atr[i]),rrE9=L?(alv-e9[i])/(e9[i]-stp):(e9[i]-alv)/(stp-e9[i]);
+        let cls=hitStop?'X':hitAlvo?'T':(age<=10&&moved<0.5&&!esticado)?'OK':(age<=30&&moved<=1&&!esticado)?'LATE':'MISS';
+        ctx={ent,stp,alv,risk,age,moved,rrNow,rrE9,e9:e9[i],cls}}}
   }catch(e){}
-  const lab={L:'LONG',S:'SHORT'},st=(ok,t,sub)=>`<div class="step ${ok?'ok':'no'}"><b>${ok?'✓':'✗'} ${t}</b><span>${sub}</span></div>`;
-  $('steps').innerHTML=st(s1,'1. Direção (4 horas + diário)',dir?`ambos em ${lab[dir]}`:`4 horas: ${H4?{L:'LONG',S:'SHORT',W:'AGUARDAR'}[H4.d]:'—'} · diário: ${D1?{L:'LONG',S:'SHORT',W:'AGUARDAR'}[D1.d]:'—'}`)+
-    st(s2,'2. Cenário (1 hora + 15 min)',h1&&m15?`1 hora: ${{L:'LONG',S:'SHORT',W:'AGUARDAR'}[h1.d]} · 15 min: ${{L:'LONG',S:'SHORT',W:'AGUARDAR'}[m15.d]}`:'—')+
-    st(s1&&s3,'3. Correção no 5 min',dir?info3:'depende da direção')+st(s1&&s3&&s4,'4. Virada no 5 min',dir?info4:'depende da direção');
-  const b=$('ebox');
+  const st=(ok,ti,sub)=>`<div class="step ${ok?'ok':'no'}"><b>${ok?'✓':'✗'} ${ti}</b><span>${sub}</span></div>`;
+  $('steps').innerHTML=st(s1,'1. Direção (4 horas + diário)',dir?`ambos em ${LB[dir]}`:`4 horas: ${H4?LB[H4.d]:'—'} · diário: ${D1?LB[D1.d]:'—'}`)+
+    st(s2,'2. Cenário (1 hora + 15 min)',h1&&m15?`1 hora: ${LB[h1.d]} · 15 min: ${LB[m15.d]}`:'—')+
+    st(s1&&(s3||!!ctx),'3. Correção no 5 min',dir?info3:'depende da direção')+st(s1&&(s4||!!ctx),'4. Virada no 5 min',dir?(ctx?`sinal no candle de ${ctx.age} min atrás · agora: ${info4}`:info4):'depende da direção');
+  const b=$('ebox'),pc=v=>fmtN(v*100,0)+'%';let lv='';
   if(!s1){b.className='ebox';b.innerHTML='AGUARDAR<small>Os tempos maiores (4 horas e diário) não estão apontando o mesmo lado.</small>'}
-  else if(!s2){b.className='ebox';b.innerHTML=`Direção ${lab[dir]} · AGUARDAR<small>1 hora ou 15 min estão indicando o lado contrário.</small>`}
-  else if(!s3){b.className='ebox Y';b.innerHTML=`Direção ${lab[dir]} · esperar correção<small>A tendência é ${lab[dir]}, mas o 5 min ainda não recuou. Entrar agora seria entrar esticado.</small>`}
-  else if(!s4){b.className='ebox Y';b.innerHTML=`Correção em andamento · aguardar a virada<small>O 5 min recuou contra a tendência ${lab[dir]}; espere ele voltar a virar a favor.</small>`}
-  else{b.className='ebox '+dir;b.innerHTML=`ENTRADA ${lab[dir]}<small>Direção, cenário, correção e virada alinhados.</small>`}
-  if(dir&&px&&stop){const risk=Math.abs(px-stop),alvo=dir==='L'?px+2*risk:px-2*risk;
-    $('lv').innerHTML=`<div><small>Preço atual</small><b>${fmtN(px)}</b></div><div><small>Stop sugerido (${dir==='L'?'mínima':'máxima'} da última hora)</small><b>${fmtN(stop)}</b> <small>risco ${fmtN(risk/px*100)}%</small></div><div><small>Alvo (2 × o risco)</small><b>${fmtN(alvo)}</b> <small>${dir==='L'?'+':'−'}${fmtN(2*risk/px*100)}%</small></div>`}
-  else $('lv').innerHTML='';}
+  else if(!s2){b.className='ebox';b.innerHTML=`Direção ${LB[dir]} · AGUARDAR<small>1 hora ou 15 min estão indicando o lado contrário.</small>`}
+  else if(ctx){const x=ctx,lab=LB[dir],sd=dir==='L'?'+':'−',mv=Math.abs(px-x.ent)/x.ent*100;
+    const M={OK:['ebox '+dir,`ENTRADA ${lab} · NO TEMPO`,`Sinal há ${x.age} min. O preço andou só ${fmtN(Math.max(0,x.moved)*100,0)}% do risco: entrada boa.`],
+      LATE:['ebox Y',`ENTRADA ${lab} · ATRASADA`,`Sinal há ${x.age} min e o preço já andou ${fmtN(mv)}% (${pc(Math.max(0,x.moved)/2)} do caminho até o alvo). Só com posição menor, ou espere voltar perto de ${fmtN(x.e9)} (MME 9).`],
+      MISS:['ebox',`PERDEU A ENTRADA ${lab}`,`Sinal há ${x.age} min e o preço já andou demais ou está esticado. Não corra atrás: espere a próxima correção e virada.`],
+      T:['ebox',`ALVO ATINGIDO`,`O sinal ${lab} de ${x.age} min atrás já chegou ao alvo. Espere um novo sinal.`],
+      X:['ebox',`SINAL INVALIDADO`,`O sinal ${lab} de ${x.age} min atrás bateu no stop. Espere um novo sinal.`]}[x.cls];
+    b.className=M[0];b.innerHTML=`${M[1]}<small>${M[2]}</small>`;
+    lv=`<div><small>Entrada (preço do sinal)</small><b>${fmtN(x.ent)}</b></div><div><small>Stop</small><b>${fmtN(x.stp)}</b> <small>risco ${fmtN(x.risk/x.ent*100)}%</small></div><div><small>Objetivo (2 × o risco)</small><b>${fmtN(x.alv)}</b> <small>${sd}${fmtN(2*x.risk/x.ent*100)}%</small></div><div><small>Preço atual · sinal há ${x.age} min</small><b>${fmtN(px)}</b> <small>andou ${fmtN(Math.max(0,x.moved)/2*100,0)}% do caminho</small></div><div><small>Risco/retorno se entrar agora</small><b>${x.rrNow>0?'1 : '+fmtN(x.rrNow,1):'—'}</b> <small>no sinal era 1 : 2</small></div>`+(x.cls==='LATE'||x.cls==='MISS'?`<div><small>Reentrada melhor (MME 9 do 5 min)</small><b>${fmtN(x.e9)}</b> <small>risco/retorno ${x.rrE9>0?'1 : '+fmtN(x.rrE9,1):'—'}</small></div>`:'')}
+  else if(!s3){b.className='ebox Y';b.innerHTML=`Direção ${LB[dir]} · esperar correção<small>A tendência é ${LB[dir]}, mas o 5 min ainda não recuou. Entrar agora seria entrar esticado.</small>`}
+  else{b.className='ebox Y';b.innerHTML=`Correção em andamento · aguardar a virada<small>O 5 min recuou contra a tendência ${LB[dir]}; espere ele voltar a virar a favor.</small>`}
+  if(!lv&&dir&&px){lv=`<div><small>Preço atual</small><b>${fmtN(px)}</b></div><div><small>Entrada, stop e objetivo</small><b style="font-size:14px">aparecem quando o sinal acender</b></div>`}
+  $('lv').innerHTML=lv}
 function trade(res){const ds=res.map(decide);DS=ds;entry();const lab={L:'LONG',S:'SHORT',W:'AGUARDAR'},yn=v=>v===1?'<span class="ok">Alta</span>':v===-1?'<span class="no">Baixa</span>':'<span class="mid">Neutro</span>';
   let rows='';ds.forEach((x,i)=>{if(!x){rows+=`<tr><td>${TF[i][1]}</td><td colspan="7" class="mid">sem dados</td></tr>`;return}const nx=ds[i+1];const conf=!nx?'<span class="mid">— (maior tempo)</span>':x.d==='W'?'<span class="mid">—</span>':nx.d===x.d?'<span class="ok">Sim</span>':'<span class="no">Não</span>';
     rows+=`<tr><td>${TF[i][1]}</td><td><span class="sig ${x.d}">${lab[x.d]}</span></td><td><span class="${x.sc>0?'ok':x.sc<0?'no':'mid'}">${x.sc>0?'+':''}${x.sc}%</span></td><td>${x.a} × ${x.b} × ${x.n}</td><td>${yn(x.tr)}</td><td>${yn(x.mc)}</td><td>${x.ad===0?'<span class="mid">fraca</span>':yn(x.ad)}</td><td>${conf}</td></tr>`});
