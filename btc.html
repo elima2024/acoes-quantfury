@@ -37,6 +37,11 @@ h1{font-size:clamp(20px,2.6vw,28px);line-height:1.1;margin:0}
 .dc span{font-weight:700;font-size:13px}
 .dc.tot{background:#163d2a;border:1px solid #2fd08a}
 .up{color:var(--up)}.down{color:var(--dn)}.nt{color:var(--nt)}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hd>h2{margin:0}
+.mini{font:600 12px Inter,sans-serif;min-height:28px;padding:3px 10px;border-radius:6px;border:0;background:#00a862;color:#04140b;cursor:pointer;white-space:nowrap}
+.mini:hover{background:#2fd08a}.mini:disabled{opacity:.6;cursor:wait}
+.mini:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .sel{position:sticky;top:0;z-index:5;background:light-dark(#eafaf2,#185237);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
 .sel .in{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sel span{font-size:13px;color:var(--mut);margin-right:4px}
@@ -236,6 +241,10 @@ async function matrix(){try{const res=await Promise.all(TF.map(([k])=>kl(k,500).
   let rows='';for(const n of names){rows+=`<tr><td>${n}</td>`+res.map(r=>{const x=r&&r.find(y=>y.n===n);if(!x)return'<td class="n">—</td>';const t=TAG[x.s];return`<td class="${t[0]}">${t[1]}</td>`}).join('')+'</tr>'}
   rows+='<tr class="tot"><td>Resumo (alta × baixa)</td>'+res.map(r=>{if(!r)return'<td class="n">—</td>';const a=r.filter(x=>x.s===1).length,b=r.filter(x=>x.s===-1).length;const c=a-b>=r.length*.25?'a':b-a>=r.length*.25?'b':'n';return`<td class="${c}">${TAG[c==='a'?1:c==='b'?-1:0][1]}<br><small>${a}×${b}</small></td>`}).join('')+'</tr>';
   trade(res);$('mt').tHead.innerHTML=th;$('mt').tBodies[0].innerHTML=rows;$('mxp').textContent='Sinal de cada indicador em cada tempo gráfico. Atualizado às '+new Date(Date.now()-3*3600e3).toISOString().slice(11,19)+' (Brasília), a cada minuto.'}catch(e){}}
+for(const[sel,fn]of[['.days h2',()=>days()],['#sumt',()=>Promise.all([price(),cards()])],['.mx h2',()=>matrix()],['#wht',()=>cards()],['.tr h2',()=>matrix()]]){
+  const h=document.querySelector(sel);if(!h)continue;const w=document.createElement('div');w.className='hd';h.parentNode.insertBefore(w,h);w.appendChild(h);
+  const b=document.createElement('button');b.type='button';b.className='mini';b.textContent='↻ Atualizar';
+  b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Atualizando…';try{await fn()}finally{b.disabled=false;b.textContent='↻ Atualizar'}});w.appendChild(b)}
 price();days();cards();matrix();
 setInterval(()=>{if(!document.hidden){price();cards()}},15000);
 setInterval(()=>{if(!document.hidden)matrix()},60000);
