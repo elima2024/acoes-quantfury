@@ -17,3 +17,5 @@
 - [Relógio das moedas](relogio-moedas.html): horário de cada praça dos pares EUR/USD, USD/BRL, USD/CAD, USD/CHF, USD/CNY, USD/HKD, USD/JPY, USD/MXN e USD/NOK, em Brasília.
 - [Histórico 10 dias](historico.html): variação % dos últimos 10 pregões e variação atual de todas as ações, índices e moedas; dados em historico.json.
 - [Bitcoin](btc.html): BTC/USDT ao vivo, fechamento dos últimos 15 dias e sinal (alta, baixa, neutro) de médias, MACD, RSI, estocástico, SAR, SuperTrend, HiLo, ADX, Bollinger, Ichimoku, CCI e VWAP em todos os tempos gráficos (calculado no navegador).
+
+- [Trades Ações](https://elima2024.github.io/acoes-quantfury/trades.html): painel de trade para qualquer ativo da lista (ações, índices, moedas e criptomoedas), com busca por nome ou código, sinal de entrada, stop, alvos e backtest automático. Use ?a=CODIGO_YAHOO (ex.: ?a=PETR4.SA) ou ?a=BTCUSDT.
