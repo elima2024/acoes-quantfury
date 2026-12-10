@@ -474,7 +474,7 @@ function render(m){if(!m||m.md!==MODE)return;const M=MODES[m.md],LB={L:'LONG',S:
       cell('Trades no período',st.n,`≈ ${fmtN(st.n/30,1)} por dia · duração média ${fmtN(st.dur,0)} min`)+
       cell('Acerto no Alvo 1',fmtN(st.win,0)+'%',`LONG ${st.winL==null?'—':fmtN(st.winL,0)+'%'} · SHORT ${st.winS==null?'—':fmtN(st.winS,0)+'%'}`)+
       cell('Acerto no Alvo 2',fmtN(st.win2,0)+'%','chegou a 2 × o risco')+
-      cell('Resultado médio por trade',sR(st.avg),`≈ ${sP(st.avg*st.rp*LEV)}% da margem com ${LEV}x · stop médio ${fmtN(st.rp)}%`)+
+      (()=>{const X=st.T.filter(t=>!t.w&&t.R<=-.99),xl=X.filter(t=>t.L).length,be=st.T.filter(t=>t.w&&!t.w2&&Math.abs(t.R-.5)<1e-9).length,to=st.n-X.length-be-st.T.filter(t=>t.w2).length;return cell('Bateu no stop',`${X.length} vezes (${fmtN(X.length/st.n*100,0)}%)`,`LONG ${xl} · SHORT ${X.length-xl} · antes de chegar ao Alvo 1`)+cell('Outras saídas',`${be} no zero a zero`,`bateu o Alvo 1 e voltou para a entrada · ${Math.max(0,to)} encerrados pelo tempo (${M.lim})`)})()+cell('Resultado médio por trade',sR(st.avg),`≈ ${sP(st.avg*st.rp*LEV)}% da margem com ${LEV}x · stop médio ${fmtN(st.rp)}%`)+
       cell(`Neste horário (${String((hs.h+23)%24).padStart(2,'0')}h a ${String((hs.h+1)%24).padStart(2,'0')}h)`,hs.n?fmtN(hs.win,0)+'%':'—',`${hs.n} trades nesse horário`)+
       cell('Pior sequência',`${st.worst} stops seguidos`,`≈ −${fmtN(st.worst*loss,1)}% da conta com ${CAP}% e ${LEV}x`)+
       `<div><small>Últimos 10 trades</small><div class="dots">${dots}</div><small>verde escuro = Alvo 2 · verde claro = Alvo 1 · vermelho = stop</small></div></div>`}
