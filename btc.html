@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin: Indicadores ao Vivo</title>
+<meta name="description" content="Bitcoin (BTC/USDT) em tempo real: fechamento dos últimos 15 dias e sinal de alta, baixa ou neutro das médias móveis, MACD, RSI, estocástico, SAR parabólico, HiLo, SuperTrend, ADX, Bollinger, Ichimoku e CCI em todos os tempos gráficos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de trader, direto, números grandes e sinal claro
+   IDEA: o painel de sinais da mesa — cada indicador acende verde, vermelho ou cinza
+   PICTURE: preço ao vivo e o placar de sinais no topo; cards e matriz de tempos abaixo
+   COLOUR and TYPE: verde do site, alta verde, baixa vermelho, neutro cinza; Space Grotesk + Inter
+   LAYOUT: faixa verde com preço e 15 dias; seletor de tempo; grade de cards; matriz */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#123d2a);--ink:light-dark(#0b0b10,#e8f3ec);--mut:light-dark(#5b6168,#c4dccd);--g:#00a862;--line:light-dark(#e3e7ea,#2b6248);--card:#04140b;--up:#5ee6a1;--dn:#ff8a80;--nt:#b8c7be}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,b,.big{font-family:"Space Grotesk",Inter,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.in{max-width:1240px;margin:auto}
+.hero{background:var(--g);color:#04140b;padding:clamp(22px,3vw,40px) max(4vw,16px) 26px}
+.top{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.top a{color:#04140b;background:#eafaf2;border-radius:8px;padding:10px 14px;font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:10px 0 4px}
+.big{font-size:clamp(34px,6vw,56px);font-weight:700;font-variant-numeric:tabular-nums}
+.chg{font-size:20px;font-weight:700}.chg.up{color:#035c30}.chg.down{color:#9b1c1c}
+.sub{font-size:13px}
+.days{margin-top:16px;background:var(--card);border-radius:12px;padding:10px 12px;color:#eafaf2;overflow-x:auto}
+.days h2{font-size:16px;margin:2px 4px 8px}
+.dg{display:grid;grid-template-columns:repeat(16,minmax(68px,1fr));gap:4px;min-width:1100px}
+.dc{background:#0b2418;border-radius:8px;padding:6px 6px;text-align:center;font-variant-numeric:tabular-nums}
+.dc small{display:block;color:#9fd8b8;font-size:11px}
+.dc b{display:block;font-size:12px;color:#eafaf2;font-family:Inter,sans-serif;font-weight:600}
+.dc span{font-weight:700;font-size:13px}
+.dc.tot{background:#163d2a;border:1px solid #2fd08a}
+.up{color:var(--up)}.down{color:var(--dn)}.nt{color:var(--nt)}
+.sel{position:sticky;top:0;z-index:5;background:light-dark(#eafaf2,#185237);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+.sel .in{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sel span{font-size:13px;color:var(--mut);margin-right:4px}
+.tf{font:600 15px Inter,sans-serif;min-height:44px;min-width:52px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:light-dark(#fff,#0f3323);color:var(--ink);cursor:pointer}
+.tf[aria-pressed=true]{background:#04140b;color:#eafaf2;border-color:#04140b}
+.tf:focus-visible,.rb:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.rb{font:600 15px Inter,sans-serif;min-height:44px;padding:6px 14px;border-radius:8px;border:0;background:#00a862;color:#04140b;cursor:pointer;margin-left:auto}
+.st{font-size:13px;color:var(--mut);flex-basis:100%}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<nav class="top" aria-label="Navegação"><a href="./">← Ações negociadas na Quantfury</a><a href="relogio.html">Relógio dos índices</a><a href="relogio-moedas.html">Relógio das moedas</a><a href="historico.html">Histórico 10 dias</a></nav>
+<h1>Bitcoin (BTC/USDT)</h1>
+<div class="price"><span class="big" id="px">—</span><span class="chg" id="ch">—</span><span class="sub" id="pxh">Carregando cotação ao vivo…</span></div>
+<div class="days"><h2>Fechamento dos últimos 15 dias</h2><div class="dg" id="dg"></div></div>
+</div></header>
+
+<nav class="sel" aria-label="Tempo gráfico"><div class="in" id="tfs"><span>Tempo gráfico dos cards:</span></div></nav>
+
+<style>
+main{padding:18px max(4vw,16px) 30px}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);color:#eafaf2;border-radius:12px;padding:14px 18px;margin-bottom:14px}
+.sum h2{margin:0;font-size:22px}
+.sum p{margin:2px 0 0;font-size:13px;color:#9fd8b8}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:8px;background:#0b2418}
+.bar i{display:block}
+.verd{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700;padding:8px 16px;border-radius:10px;background:#0b2418;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cd{background:var(--card);color:#eafaf2;border-radius:12px;padding:12px 14px;border-left:5px solid #456b57}
+.cd.a{border-left-color:#2fd08a}.cd.b{border-left-color:#ff6b6b}
+.cd h3{margin:0;font-size:15px;font-family:"Space Grotesk",sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.tag.a{background:#0f4d2e;color:var(--up)}.tag.b{background:#5a1a1a;color:var(--dn)}.tag.n{background:#2b3a32;color:var(--nt)}
+.cd .v{font-variant-numeric:tabular-nums;font-size:14px;margin:6px 0 2px}
+.cd .w{font-size:12.5px;color:#9fd8b8}
+.grp{grid-column:1/-1;font-family:"Space Grotesk",sans-serif;font-size:17px;margin:10px 0 0}
+</style>
+<main><div class="in">
+<section class="sum" aria-live="polite"><div><h2 id="sumt">Resumo · 1 hora</h2><p id="sump">Calculando indicadores…</p><div class="bar" id="sbar"></div></div><div class="verd" id="verd">—</div></section>
+<div class="cards" id="cards"></div>
+
+<style>
+.mx{margin-top:26px}
+.mx h2{font-size:22px;margin:0 0 4px}
+.mx p{margin:0 0 10px;font-size:13px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.mt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:760px}
+.mt th{font-size:12px;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:2px solid var(--ink);text-align:center;white-space:nowrap}
+.mt th:first-child,.mt td:first-child{text-align:left}
+.mt td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;font-weight:700}
+.mt td:first-child{font-weight:600}
+.mt tr.tot td{border-top:2px solid var(--ink);font-family:"Space Grotesk",sans-serif}
+.mt .a{color:light-dark(#0a8a4c,#5ee6a1)}.mt .b{color:light-dark(#c62828,#ff8a80)}.mt .n{color:var(--mut)}
+.src{font-size:13px;color:var(--mut);max-width:90ch;margin-top:22px}
+</style>
+<section class="mx"><h2>Todos os tempos gráficos</h2><p id="mxp">Sinal de cada indicador em cada tempo gráfico. Atualiza a cada minuto.</p>
+<div class="scroll"><table class="mt" id="mt"><thead></thead><tbody></tbody></table></div></section>
+
+<section class="src">
+<p><b>Como ler:</b> Alta = o indicador aponta tendência de alta; Baixa = tendência de baixa; Neutro = sem direção clara. O resumo conta quantos indicadores estão em alta e em baixa. Os cálculos usam o candle atual (ainda em formação), por isso o sinal pode mudar até o candle fechar. Isto é informação técnica automática, não é recomendação de compra ou venda.</p>
+<p><b>Regras usadas:</b> Médias (MMS e MME): preço acima = alta, abaixo = baixa (dentro de 0,1% = neutro). Cruzamento MME 9/21: MME9 acima da MME21 = alta. MACD (12,26,9): linha acima do sinal = alta. RSI (14): acima de 55 = alta, abaixo de 45 = baixa. Estocástico (14,3,3): %K acima de %D = alta (acima de 80 ou abaixo de 20 = zona extrema, neutro). SAR parabólico (0,02/0,2): pontos abaixo do preço = alta. SuperTrend (10, 3): direção da linha. HiLo Activator (10): fechamento acima da média das máximas = alta, abaixo da média das mínimas = baixa. ADX/DMI (14): +DI acima de −DI com ADX acima de 20 = alta (ADX abaixo de 20 = sem tendência). Bollinger (20, 2): acima da média central = alta. Ichimoku: preço acima da nuvem = alta, dentro = neutro. CCI (20): acima de +100 = alta, abaixo de −100 = baixa. VWAP do dia: preço acima = alta.</p>
+<p>Dados: Binance (BTC/USDT), cotação ao vivo, cards atualizados a cada 15 segundos. Site independente, sem vínculo com a Quantfury ou a Binance.</p>
+</section>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const TF=[["1m","1 min"],["5m","5 min"],["15m","15 min"],["30m","30 min"],["1h","1 hora"],["4h","4 horas"],["1d","Diário"],["1w","Semanal"]];
+const HOSTS=["https://data-api.binance.vision","https://api.binance.com"];
+async function kl(interval,limit){for(const h of HOSTS){try{const r=await fetch(`${h}/api/v3/klines?symbol=BTCUSDT&interval=${interval}&limit=${limit}`);if(r.ok){const d=await r.json();return{t:d.map(x=>+x[0]),o:d.map(x=>+x[1]),h:d.map(x=>+x[2]),l:d.map(x=>+x[3]),c:d.map(x=>+x[4]),v:d.map(x=>+x[5])}}}catch(e){}}throw new Error('sem dados')}
+const fmtUsd=v=>'US$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtN=(v,d=2)=>v==null||isNaN(v)?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fpc=v=>`<span class="${v>0?'up':v<0?'down':''}">${(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2).replace('.',',')}%</span>`;
+// ---------- indicadores ----------
+const sma=(a,n)=>a.map((_,i)=>{if(i<n-1)return null;let s=0;for(let j=i-n+1;j<=i;j++)s+=a[j];return s/n});
+function ema(a,n){const o=Array(a.length).fill(null),k=2/(n+1);let st=a.findIndex(v=>v!=null);if(st<0||a.length-st<n)return o;let s=0;for(let i=st;i<st+n;i++)s+=a[i];o[st+n-1]=s/n;for(let i=st+n;i<a.length;i++)o[i]=a[i]*k+o[i-1]*(1-k);return o}
+function rma(a,n){const o=Array(a.length).fill(null);let st=a.findIndex(v=>v!=null);if(a.length-st<n)return o;let s=0;for(let i=st;i<st+n;i++)s+=a[i];o[st+n-1]=s/n;for(let i=st+n;i<a.length;i++)o[i]=(o[i-1]*(n-1)+a[i])/n;return o}
+function rsi(c,n=14){const up=[null],dn=[null];for(let i=1;i<c.length;i++){const d=c[i]-c[i-1];up.push(Math.max(d,0));dn.push(Math.max(-d,0))}const u=rma(up,n),d=rma(dn,n);return c.map((_,i)=>u[i]==null?null:d[i]===0?100:100-100/(1+u[i]/d[i]))}
+function trA(h,l,c){return h.map((_,i)=>i===0?h[0]-l[0]:Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])))}
+function stoch(h,l,c,n=14,s=3,dS=3){const raw=c.map((_,i)=>{if(i<n-1)return null;let hh=-Infinity,ll=Infinity;for(let j=i-n+1;j<=i;j++){hh=Math.max(hh,h[j]);ll=Math.min(ll,l[j])}return hh===ll?50:100*(c[i]-ll)/(hh-ll)});const k=smaN(raw,s),d=smaN(k,dS);return{k,d}}
+function smaN(a,n){return a.map((_,i)=>{if(i<n-1)return null;let s=0;for(let j=i-n+1;j<=i;j++){if(a[j]==null)return null;s+=a[j]}return s/n})}
+function psar(h,l,st=.02,mx=.2){const n=h.length,o=Array(n).fill(null);let up=h[1]>h[0],af=st,ep=up?h[1]:l[1],sar=up?l[0]:h[0];o[1]=sar;const dir=Array(n).fill(null);dir[1]=up;
+  for(let i=2;i<n;i++){sar=sar+af*(ep-sar);if(up){sar=Math.min(sar,l[i-1],l[i-2]);if(l[i]<sar){up=false;sar=ep;ep=l[i];af=st}else if(h[i]>ep){ep=h[i];af=Math.min(af+st,mx)}}
+  else{sar=Math.max(sar,h[i-1],h[i-2]);if(h[i]>sar){up=true;sar=ep;ep=h[i];af=st}else if(l[i]<ep){ep=l[i];af=Math.min(af+st,mx)}}o[i]=sar;dir[i]=up}return{sar:o,up:dir}}
+function supertrend(h,l,c,n=10,m=3){const atr=rma(trA(h,l,c),n),N=c.length,fu=Array(N).fill(null),fl=Array(N).fill(null),dir=Array(N).fill(null);
+  for(let i=0;i<N;i++){if(atr[i]==null)continue;const hl=(h[i]+l[i])/2,bu=hl+m*atr[i],bl=hl-m*atr[i];
+    fu[i]=(fu[i-1]==null||bu<fu[i-1]||c[i-1]>fu[i-1])?bu:fu[i-1];fl[i]=(fl[i-1]==null||bl>fl[i-1]||c[i-1]<fl[i-1])?bl:fl[i-1];
+    const pd=dir[i-1]??1;dir[i]=pd===1?(c[i]<fl[i]?-1:1):(c[i]>fu[i]?1:-1)}const i=N-1;return{dir:dir[i],line:dir[i]===1?fl[i]:fu[i]}}
+function hilo(h,l,c,n=10){const mh=sma(h,n),ml=sma(l,n);let st=0;for(let i=n;i<c.length;i++){if(c[i]>mh[i-1])st=1;else if(c[i]<ml[i-1])st=-1}const i=c.length-1;return{st,line:st===1?ml[i-1]:mh[i-1]}}
+function adx(h,l,c,n=14){const pdm=[0],mdm=[0];for(let i=1;i<h.length;i++){const u=h[i]-h[i-1],d=l[i-1]-l[i];pdm.push(u>d&&u>0?u:0);mdm.push(d>u&&d>0?d:0)}
+  const tr=rma(trA(h,l,c),n),p=rma(pdm,n),m=rma(mdm,n),pdi=p.map((v,i)=>v==null?null:100*v/tr[i]),mdi=m.map((v,i)=>v==null?null:100*v/tr[i]),dx=pdi.map((v,i)=>v==null?null:(v+mdi[i]===0?0:100*Math.abs(v-mdi[i])/(v+mdi[i])));const a=rma(dx,n),i=c.length-1;return{adx:a[i],pdi:pdi[i],mdi:mdi[i]}}
+function boll(c,n=20,k=2){const i=c.length-1,m=sma(c,n)[i];let s=0;for(let j=i-n+1;j<=i;j++)s+=(c[j]-m)**2;const sd=Math.sqrt(s/n);return{m,u:m+k*sd,l:m-k*sd}}
+function ichimoku(h,l,c){const mid=(i,n)=>{let hh=-Infinity,ll=Infinity;for(let j=i-n+1;j<=i;j++){hh=Math.max(hh,h[j]);ll=Math.min(ll,l[j])}return(hh+ll)/2};const i=c.length-1,j=i-26;const tk=mid(i,9),kj=mid(i,26),a=(mid(j,9)+mid(j,26))/2,b=mid(j,52);return{tk,kj,top:Math.max(a,b),bot:Math.min(a,b)}}
+function cci(h,l,c,n=20){const tp=c.map((v,i)=>(h[i]+l[i]+v)/3),i=c.length-1,m=sma(tp,n)[i];let md=0;for(let j=i-n+1;j<=i;j++)md+=Math.abs(tp[j]-m);md/=n;return md===0?0:(tp[i]-m)/(.015*md)}
+function vwapDay(d){const last=new Date(d.t[d.t.length-1]);const day0=Date.UTC(last.getUTCFullYear(),last.getUTCMonth(),last.getUTCDate());let pv=0,vv=0;for(let i=0;i<d.c.length;i++){if(d.t[i]<day0)continue;const tp=(d.h[i]+d.l[i]+d.c[i])/3;pv+=tp*d.v[i];vv+=d.v[i]}return vv?pv/vv:null}
+// sinal: 1 alta, -1 baixa, 0 neutro
+const vsPrice=(p,x)=>x==null?0:p>x*1.001?1:p<x*.999?-1:0;
+function analyze(d,tf){const c=d.c,h=d.h,l=d.l,i=c.length-1,p=c[i],out=[];
+  const add=(g,n,s,v,w)=>out.push({g,n,s,v,w});
+  for(const n of[9,21,50,100,200]){const x=ema(c,n)[i];add('Médias móveis',`MME ${n}`,vsPrice(p,x),x==null?'dados insuficientes':`MME ${fmtN(x)}`,x==null?'':`preço ${p>x?'acima':'abaixo'} da média`)}
+  for(const n of[20,50,200]){const x=sma(c,n)[i];add('Médias móveis',`MMS ${n}`,vsPrice(p,x),x==null?'dados insuficientes':`MMS ${fmtN(x)}`,x==null?'':`preço ${p>x?'acima':'abaixo'} da média`)}
+  {const a=ema(c,9)[i],b=ema(c,21)[i];add('Médias móveis','Cruzamento MME 9/21',a>b?1:a<b?-1:0,`MME9 ${fmtN(a)} · MME21 ${fmtN(b)}`,a>b?'média curta acima da longa':'média curta abaixo da longa')}
+  {const e12=ema(c,12),e26=ema(c,26),mc=c.map((_,k)=>e12[k]==null||e26[k]==null?null:e12[k]-e26[k]),sg=ema(mc,9),hs=mc[i]-sg[i],hp=mc[i-1]-sg[i-1];
+   add('Osciladores','MACD (12,26,9)',hs>0?1:hs<0?-1:0,`MACD ${fmtN(mc[i])} · sinal ${fmtN(sg[i])} · hist ${fmtN(hs)}`,`${hs>0?'acima':'abaixo'} da linha de sinal, histograma ${hs>hp?'subindo':'caindo'}`)}
+  {const r=rsi(c)[i];add('Osciladores','RSI (14)',r>55?1:r<45?-1:0,`RSI ${fmtN(r,1)}`,r>=70?'sobrecomprado':r<=30?'sobrevendido':r>55?'força compradora':r<45?'força vendedora':'zona neutra')}
+  {const s=stoch(h,l,c),k=s.k[i],dd=s.d[i];let sg=k>dd?1:k<dd?-1:0,w=k>dd?'%K acima de %D':'%K abaixo de %D';if(k>80){w+=' · sobrecomprado';if(sg===1)sg=0}if(k<20){w+=' · sobrevendido';if(sg===-1)sg=0}add('Osciladores','Estocástico (14,3,3)',sg,`%K ${fmtN(k,1)} · %D ${fmtN(dd,1)}`,w)}
+  {const r=cci(h,l,c);add('Osciladores','CCI (20)',r>100?1:r<-100?-1:0,`CCI ${fmtN(r,0)}`,r>100?'acima de +100':r<-100?'abaixo de −100':'entre −100 e +100')}
+  {const s=psar(h,l);add('Tendência','SAR parabólico',s.up[i]?1:-1,`SAR ${fmtN(s.sar[i])}`,s.up[i]?'pontos abaixo do preço':'pontos acima do preço')}
+  {const s=supertrend(h,l,c);add('Tendência','SuperTrend (10,3)',s.dir,`linha ${fmtN(s.line)}`,s.dir===1?'preço acima da linha':'preço abaixo da linha')}
+  {const s=hilo(h,l,c);add('Tendência','HiLo Activator (10)',s.st,`HiLo ${fmtN(s.line)}`,s.st===1?'acima da média das máximas':s.st===-1?'abaixo da média das mínimas':'sem rompimento')}
+  {const a=adx(h,l,c);const sg=a.adx<20?0:a.pdi>a.mdi?1:-1;add('Tendência','ADX / DMI (14)',sg,`ADX ${fmtN(a.adx,1)} · +DI ${fmtN(a.pdi,1)} · −DI ${fmtN(a.mdi,1)}`,a.adx<20?'tendência fraca':a.adx>40?'tendência muito forte':'tendência definida')}
+  {const b=boll(c);const pb=(p-b.l)/(b.u-b.l);add('Tendência','Bandas de Bollinger (20,2)',vsPrice(p,b.m),`sup ${fmtN(b.u)} · méd ${fmtN(b.m)} · inf ${fmtN(b.l)}`,pb>1?'acima da banda superior':pb<0?'abaixo da banda inferior':`posição ${fmtN(pb*100,0)}% da banda`)}
+  if(c.length>=80){const k=ichimoku(h,l,c);add('Tendência','Ichimoku (nuvem)',p>k.top?1:p<k.bot?-1:0,`nuvem ${fmtN(k.bot)} a ${fmtN(k.top)}`,p>k.top?'preço acima da nuvem':p<k.bot?'preço abaixo da nuvem':'preço dentro da nuvem')}
+  if(['1m','5m','15m','30m','1h'].includes(tf)){const v=vwapDay(d);if(v)add('Tendência','VWAP do dia',vsPrice(p,v),`VWAP ${fmtN(v)}`,p>v?'preço acima da VWAP':'preço abaixo da VWAP')}
+  return out}
+const TAG={1:['a','Alta'],[-1]:['b','Baixa'],0:['n','Neutro']};
+// ---------- 15 dias ----------
+async function days(){try{const d=await kl('1d',17);const n=d.c.length;let html='',tot=0;for(let i=n-16;i<n-1;i++){const pc=(d.c[i]/d.c[i-1]-1)*100;tot+=pc;const dt=new Date(d.t[i]);
+  html+=`<div class="dc"><small>${String(dt.getUTCDate()).padStart(2,'0')}/${String(dt.getUTCMonth()+1).padStart(2,'0')}</small><b>${fmtN(d.c[i],0)}</b>${fpc(pc)}</div>`}
+  html+=`<div class="dc tot"><small>TOTAL 15 dias</small><b>soma das %</b>${fpc(tot)}</div>`;$('dg').innerHTML=html}catch(e){$('dg').textContent='Não foi possível carregar os fechamentos agora.'}}
+// ---------- preço ----------
+async function price(){try{const d=await kl('1d',2);const p=d.c[1],pc=(p/d.c[0]-1)*100;$('px').textContent=fmtUsd(p);$('ch').className='chg '+(pc>0?'up':pc<0?'down':'');$('ch').textContent=(pc>0?'+':pc<0?'−':'')+Math.abs(pc).toFixed(2).replace('.',',')+'% hoje';
+  $('pxh').textContent='Atualizado às '+new Date(Date.now()-3*3600e3).toISOString().slice(11,19)+' (Brasília) · dia de 00:00 UTC (21:00 de Brasília)'}catch(e){$('pxh').textContent='Sem conexão com a Binance agora.'}}
+// ---------- cards ----------
+let cur='1h';
+const tb=$('tfs');for(const[k,lab]of TF){const b=document.createElement('button');b.className='tf';b.textContent=lab;b.dataset.k=k;b.setAttribute('aria-pressed',k===cur);b.addEventListener('click',()=>{cur=k;for(const x of tb.querySelectorAll('.tf'))x.setAttribute('aria-pressed',x.dataset.k===cur);cards()});tb.appendChild(b)}
+const rb=document.createElement('button');rb.className='rb';rb.type='button';rb.textContent='↻ Atualizar';rb.addEventListener('click',async()=>{rb.disabled=true;rb.textContent='Atualizando…';await Promise.all([price(),cards(),matrix(),days()]);rb.disabled=false;rb.textContent='↻ Atualizar'});tb.appendChild(rb);
+const stl=document.createElement('span');stl.className='st';stl.id='stl';tb.appendChild(stl);
+async function cards(){const tf=cur,lab=TF.find(x=>x[0]===tf)[1];try{const d=await kl(tf,500);if(tf!==cur)return;const r=analyze(d,tf);
+  const a=r.filter(x=>x.s===1).length,b=r.filter(x=>x.s===-1).length,n=r.length-a-b;
+  $('sumt').textContent='Resumo · '+lab;$('sump').textContent=`${a} em alta · ${b} em baixa · ${n} neutros, de ${r.length} indicadores`;
+  $('sbar').innerHTML=`<i style="width:${a/r.length*100}%;background:#2fd08a"></i><i style="width:${n/r.length*100}%;background:#5c7d6b"></i><i style="width:${b/r.length*100}%;background:#ff6b6b"></i>`;
+  const v=a-b>=r.length*.25?['up','Tendência de alta']:b-a>=r.length*.25?['down','Tendência de baixa']:['nt','Neutro'];$('verd').className='verd '+v[0];$('verd').textContent=v[1];
+  let g='',last='';for(const x of r){if(x.g!==last){g+=`<h2 class="grp">${x.g}</h2>`;last=x.g}const t=TAG[x.s];g+=`<article class="cd ${t[0]}"><h3>${x.n}<span class="tag ${t[0]}">${t[1]}</span></h3><div class="v">${x.v}</div><div class="w">${x.w}</div></article>`}
+  $('cards').innerHTML=g;$('stl').textContent='Cards atualizados às '+new Date(Date.now()-3*3600e3).toISOString().slice(11,19)+' (Brasília), a cada 15 segundos'}catch(e){$('sump').textContent='Sem conexão com a Binance agora.'}}
+// ---------- matriz ----------
+async function matrix(){try{const res=await Promise.all(TF.map(([k])=>kl(k,500).then(d=>analyze(d,k)).catch(()=>null)));
+  const names=[];for(const r of res)if(r)for(const x of r)if(!names.includes(x.n))names.push(x.n);
+  const th='<tr><th>Indicador</th>'+TF.map(x=>`<th>${x[1]}</th>`).join('')+'</tr>';
+  let rows='';for(const n of names){rows+=`<tr><td>${n}</td>`+res.map(r=>{const x=r&&r.find(y=>y.n===n);if(!x)return'<td class="n">—</td>';const t=TAG[x.s];return`<td class="${t[0]}">${t[1]}</td>`}).join('')+'</tr>'}
+  rows+='<tr class="tot"><td>Resumo (alta × baixa)</td>'+res.map(r=>{if(!r)return'<td class="n">—</td>';const a=r.filter(x=>x.s===1).length,b=r.filter(x=>x.s===-1).length;const c=a-b>=r.length*.25?'a':b-a>=r.length*.25?'b':'n';return`<td class="${c}">${TAG[c==='a'?1:c==='b'?-1:0][1]}<br><small>${a}×${b}</small></td>`}).join('')+'</tr>';
+  $('mt').tHead.innerHTML=th;$('mt').tBodies[0].innerHTML=rows;$('mxp').textContent='Sinal de cada indicador em cada tempo gráfico. Atualizado às '+new Date(Date.now()-3*3600e3).toISOString().slice(11,19)+' (Brasília), a cada minuto.'}catch(e){}}
+price();days();cards();matrix();
+setInterval(()=>{if(!document.hidden){price();cards()}},15000);
+setInterval(()=>{if(!document.hidden)matrix()},60000);
+}
+</script>
+</body>
+</html>
