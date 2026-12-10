@@ -69,7 +69,7 @@ h1{font-size:clamp(20px,2.6vw,28px);line-height:1.1;margin:0}
 .mo button{font:600 14px Inter,sans-serif;min-height:40px;padding:6px 14px;border:0;background:#0b2418;color:#eafaf2;cursor:pointer}
 .mo button[aria-pressed=true]{background:#2fd08a;color:#04140b}
 .pth label{font-size:13px;color:#9fd8b8;display:inline-flex;gap:6px;align-items:center}
-.pth input{width:62px;min-height:40px;font:600 15px Inter,sans-serif;border-radius:8px;border:1px solid #2b6248;background:#0b2418;color:#eafaf2;padding:4px 8px;text-align:center}
+.pth input{width:70px;min-height:40px;font:600 15px Inter,sans-serif;border-radius:8px;border:1px solid #2b6248;background:#0b2418;color:#eafaf2;padding:4px 8px;text-align:center}
 .alr{font:600 14px Inter,sans-serif;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid #2b6248;background:#0b2418;color:#eafaf2;cursor:pointer}
 .alr[aria-pressed=true]{background:#ffd23f;color:#04140b;border-color:#ffd23f}
 .mo button:focus-visible,.alr:focus-visible,.pth input:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
@@ -101,6 +101,7 @@ h1{font-size:clamp(20px,2.6vw,28px);line-height:1.1;margin:0}
 <div class="pth"><h2>Painel do Trade</h2>
 <div class="mo" role="group" aria-label="Modo"><button type="button" data-m="scalp">Scalp</button><button type="button" data-m="intra">Intraday</button></div>
 <label>Alavancagem <input id="lev" type="number" min="1" max="125" step="1" inputmode="numeric"> x</label>
+<label>Spread <input id="spr" type="number" min="0" max="1" step="0.01" inputmode="decimal"> %</label>
 <label>Capital por trade <input id="cap" type="number" min="1" max="100" step="1" inputmode="numeric"> %</label>
 <button type="button" class="alr" id="alr"></button>
 <button type="button" class="mini" id="ptr">↻ Atualizar</button></div>
@@ -306,7 +307,7 @@ const MODES={
   intra:{lab:'Intraday',trig:'5m',dirs:['1d','4h'],scen:['1h','15m'],lvl:'1h',okA:10,lateA:30,maxB:48,dl:'diário + 4 horas',sl:'1 hora e 15 min',tl:'5 min',lim:'4 horas'}};
 const LSX={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let MODE=LSX.get('btc_mode','scalp');if(!MODES[MODE])MODE='scalp';
-let LEV=+LSX.get('btc_lev',6)||6,CAP=+LSX.get('btc_cap',30)||30,ALR=LSX.get('btc_alert','0')==='1';
+let LEV=+LSX.get('btc_lev',6)||6,CAP=+LSX.get('btc_cap',30)||30,ALR=LSX.get('btc_alert','0')==='1',SPR=+LSX.get('btc_spr',0.05);if(!(SPR>=0))SPR=.05;
 const sP=(v,d=2)=>(v>0?'+':v<0?'−':'')+fmtN(Math.abs(v),d);
 const sR=v=>sP(v)+'R';
 const hhmm=t=>new Date(t-3*3600e3).toISOString().slice(11,16);
@@ -361,17 +362,22 @@ function sim(I,k,L,v,maxB){const N=I.c.length;let s=v.stp,h1=false;
     if(h1&&(L?hi>=v.t2:lo<=v.t2))return{j,R:1.5,w:true,w2:true}}
   if(k+maxB>N-1)return null;const j=k+maxB,mv=(L?I.c[j]-v.ent:v.ent-I.c[j])/v.r;return{j,R:h1?.5+.5*mv:mv,w:h1,w2:false}}
 function mapper(ser){let p=-1;return tc=>{while(p+1<ser.t.length&&ser.t[p+1]+ser.m*60000<=tc)p++;return p<200?null:{d:ser.d[p],sc:ser.sc[p]}}}
+const gradeOf=a=>{const n=a.filter(x=>x===true).length;return n===3?'A':n===2?'B':'C'};
+function pivList(d,m){const P=[],n=d.c.length;for(let k=3;k<n-3;k++){let ph=true,pl=true;for(let j=k-3;j<=k+3;j++){if(j===k)continue;if(d.h[j]>=d.h[k])ph=false;if(d.l[j]<=d.l[k])pl=false}if(ph||pl)P.push({t:d.t[k],c:d.t[k+3]+m*60000,h:ph?d.h[k]:null,l:pl?d.l[k]:null})}return P}
 const brHour=t=>new Date(t-3*3600e3).getUTCHours();
-function backtest(md,I,ser){const M=MODES[md],tm=TFM[M.trig],N=I.c.length,from=Date.now()-30*864e5,A=M.dirs.map(t=>mapper(ser[t])),B=M.scen.map(t=>mapper(ser[t])),T=[];
+function backtest(md,I,ser,LD){const M=MODES[md],tm=TFM[M.trig],lm=TFM[M.lvl],N=I.c.length,from=Date.now()-30*864e5,A=M.dirs.map(t=>mapper(ser[t])),B=M.scen.map(t=>mapper(ser[t])),PV=pivList(LD,lm),T=[];
   for(let k=W12+30;k<N-1;k++){if(I.t[k]<from)continue;const tc=I.t[k]+tm*60000,a=A.map(f=>f(tc)),b=B.map(f=>f(tc));
     if(!a[0]||!a[1]||a[0].d!==a[1].d||a[0].d==='W')continue;const L=a[0].d==='L',opp=L?'S':'L';
     if(b.some(x=>!x||x.d===opp))continue;if(!isSig(I,k,L))continue;
     const v=lvls(I,k,L),r=sim(I,k,L,v,M.maxB);if(!r)break;
-    T.push({t:I.t[k],L,R:r.R,w:r.w,w2:r.w2,rp:v.r/v.ent*100,dur:(r.j-k)*tm});k=r.j}
-  const n=T.length,st={n,T,at:Date.now()};if(!n)return st;
-  const wr=a=>a.length?a.filter(x=>x.w).length/a.length*100:null;let worst=0,cur=0;for(const x of T){if(!x.w){cur++;if(cur>worst)worst=cur}else cur=0}
-  return Object.assign(st,{win:wr(T),winL:wr(T.filter(x=>x.L)),winS:wr(T.filter(x=>!x.L)),nL:T.filter(x=>x.L).length,win2:T.filter(x=>x.w2).length/n*100,
-    avg:T.reduce((a,x)=>a+x.R,0)/n,rp:T.reduce((a,x)=>a+x.rp,0)/n,dur:T.reduce((a,x)=>a+x.dur,0)/n,worst})}
+    const lim=tc-200*lm*60000;let lvl=null;for(const p of PV){if(p.c>tc)break;if(p.t<lim)continue;if(L&&p.h!=null&&p.h>v.ent*1.0002)lvl=lvl==null?p.h:Math.min(lvl,p.h);if(!L&&p.l!=null&&p.l<v.ent*.9998)lvl=lvl==null?p.l:Math.max(lvl,p.l)}
+    const vr=I.vm[k-1]?I.v[k]/I.vm[k-1]:null,g=gradeOf([Math.min(Math.abs(a[0].sc),Math.abs(a[1].sc))>=40,lvl==null||(L?lvl>=v.t1:lvl<=v.t1),vr!=null&&vr>=1.2]);
+    T.push({t:I.t[k],L,R:r.R,w:r.w,w2:r.w2,rp:v.r/v.ent*100,dur:(r.j-k)*tm,g});k=r.j}
+  return{T,at:Date.now()}}
+function stats(bt){const T=bt.T,n=T.length,st={n,T,at:bt.at};if(!n)return st;const Rr=x=>x.R-SPR/x.rp;
+  const wr=a=>a.length?a.filter(x=>x.w).length/a.length*100:null,av=a=>a.length?a.reduce((s,x)=>s+Rr(x),0)/a.length:null;let worst=0,cur=0;for(const x of T){if(!x.w){cur++;if(cur>worst)worst=cur}else cur=0}
+  const G={};for(const g of['A','B','C']){const a=T.filter(x=>x.g===g);G[g]={n:a.length,win:wr(a),avg:av(a)}}
+  return Object.assign(st,{win:wr(T),winL:wr(T.filter(x=>x.L)),winS:wr(T.filter(x=>!x.L)),win2:T.filter(x=>x.w2).length/n*100,avg:av(T),rp:T.reduce((a,x)=>a+x.rp,0)/n,dur:T.reduce((a,x)=>a+x.dur,0)/n,worst,G})}
 function hourStats(st){const h=brHour(Date.now()),T=st.T.filter(x=>{const d=Math.abs(brHour(x.t)-h);return Math.min(d,24-d)<=1});return{n:T.length,win:T.length?T.filter(x=>x.w).length/T.length*100:null,h}}
 // ---- histórico para o backtest ----
 async function klRaw(iv,start){for(const h of HOSTS){try{const r=await fetch(`${h}/api/v3/klines?symbol=BTCUSDT&interval=${iv}&startTime=${start}&limit=1000`);if(r.ok)return await r.json()}catch(e){}}throw new Error('sem dados')}
@@ -382,12 +388,12 @@ async function hist(iv,bars){const H=HIST[iv];if(H&&H.n>=bars&&Date.now()-H.at<2
   const a=[...rows.values()].sort((x,y)=>x[0]-y[0]),d={t:a.map(x=>+x[0]),o:a.map(x=>+x[1]),h:a.map(x=>+x[2]),l:a.map(x=>+x[3]),c:a.map(x=>+x[4]),v:a.map(x=>+x[5])};
   HIST[iv]={d,n:bars,at:Date.now()};return d}
 const BT={};
-for(const k of Object.keys(MODES)){try{const x=JSON.parse(LSX.get('btc_bt_'+k,'null'));if(x&&Date.now()-x.at<6*3600e3)BT[k]=x}catch(e){}}
+for(const k of Object.keys(MODES)){try{const x=JSON.parse(LSX.get('btc_bt2_'+k,'null'));if(x&&x.T&&Date.now()-x.at<6*3600e3)BT[k]=x}catch(e){}}
 async function runBT(md){const M=MODES[md],need={},add=(iv,b)=>need[iv]=Math.max(need[iv]||0,b);
   add(M.trig,Math.ceil(30*1440/TFM[M.trig])+400);for(const iv of[...M.dirs,...M.scen])add(iv,Math.ceil(30*1440/TFM[iv])+400);
   const D={};for(const iv of Object.keys(need))D[iv]=await hist(iv,need[iv]);
   const ser={};for(const iv of[...M.dirs,...M.scen])ser[iv]=decSeries(D[iv],iv);
-  BT[md]=backtest(md,trigInd(D[M.trig]),ser);LSX.set('btc_bt_'+md,JSON.stringify(BT[md]))}
+  BT[md]=backtest(md,trigInd(D[M.trig]),ser,D[M.lvl]);LSX.set('btc_bt2_'+md,JSON.stringify(BT[md]))}
 let btBusy=false;
 async function btAll(){if(btBusy)return;btBusy=true;try{const o=Object.keys(MODES).sort((a,b)=>(b===MODE)-(a===MODE));for(const md of o){await runBT(md);if(md===MODE)render(LAST)}}catch(e){console.log('backtest',e)}finally{btBusy=false}}
 // ---- funding, open interest, long/short ----
@@ -422,7 +428,7 @@ async function panel(){const md=MODE,M=MODES[md];try{
   const P=piv(D[M.lvl]),ref=ctx?ctx.v.ent:px,ab=P.H.filter(x=>x>ref*1.0002),be=P.L.filter(x=>x<ref*.9998);
   LAST={md,A,B,dir,s2,px,ctx,pull:dir?pullAt(I,i,L):false,rsi:I.R[i],res:ab.length?Math.min(...ab):null,sup:be.length?Math.max(...be):null,at:Date.now()};
   render(LAST)}catch(e){$('pv').className='pv';$('pv').innerHTML='Sem conexão com a Binance agora<small>Tentando de novo em 10 segundos.</small>'}}
-function render(m){if(!m||m.md!==MODE)return;const M=MODES[m.md],LB={L:'LONG',S:'SHORT',W:'AGUARDAR'},st=BT[m.md],hs=st&&st.n?hourStats(st):null,L=m.dir==='L',x=m.ctx;
+function render(m){if(!m||m.md!==MODE)return;const M=MODES[m.md],LB={L:'LONG',S:'SHORT',W:'AGUARDAR'},st=BT[m.md]?stats(BT[m.md]):null,hs=st&&st.n?hourStats(st):null,L=m.dir==='L',x=m.ctx;
   let cls='',title='',sub='',nota='',lv='',ck='';
   const cell=(a,b,c)=>`<div><small>${a}</small><b>${b}</b>${c?`<small>${c}</small>`:''}</div>`;
   if(!m.dir){title='AGUARDAR';sub=`Sem direção: ${M.dirs.map((t,j)=>`${TFL[t]} em ${LB[m.A[j].d]}`).join(' · ')}. Os dois precisam apontar o mesmo lado.`}
@@ -432,14 +438,15 @@ function render(m){if(!m||m.md!==MODE)return;const M=MODES[m.md],LB={L:'LONG',S:
   else{const v=x.v,lab=LB[m.dir],pp=p=>Math.abs(p-v.ent)/v.ent*100,lvl=L?m.res:m.sup;
     let t1=v.t1,adj=false,free=true;if(lvl!=null){free=L?lvl>=v.t1:lvl<=v.t1;if(!free&&Math.abs(lvl-v.ent)>=.5*v.r){t1=L?lvl*(1-.0002):lvl*(1+.0002);adj=true}}
     const fundOk=FUND?(L?FUND.f<=.03:FUND.f>=-.01):null;
-    const C=[['Direção forte',Math.min(...m.A.map(a=>Math.abs(a.sc)))>=40,`placar ${M.dl}: ${m.A.map(a=>sP(a.sc,0)+'%').join(' e ')}`],
-      ['Backtest favorável',st&&st.n>=15?(st.win>=55&&st.avg>0):null,st&&st.n?`${fmtN(st.win,0)}% de acerto · média ${sR(st.avg)}`:'calculando'],
-      ['Bom horário',hs&&hs.n>=5?hs.win>=55:null,hs&&hs.n?`${fmtN(hs.win,0)}% em ${hs.n} trades neste horário`:'poucos dados'],
-      ['Caminho livre até o Alvo 1',free,lvl!=null?`${L?'resistência':'suporte'} em ${fmtN(lvl,0)}`:'sem nível no caminho'],
-      ['Volume forte no sinal',x.vr==null?null:x.vr>=1.2,x.vr==null?'—':`${fmtN(x.vr,1)}× a média`],
+    const core=[Math.min(...m.A.map(a=>Math.abs(a.sc)))>=40,free,x.vr==null?null:x.vr>=1.2],g=gradeOf(core),gs=st&&st.G?st.G[g]:null;
+    const C=[['Direção forte',core[0],`placar ${M.dl}: ${m.A.map(a=>sP(a.sc,0)+'%').join(' e ')}`],
+      ['Caminho livre até o Alvo 1',core[1],lvl!=null?`${L?'resistência':'suporte'} em ${fmtN(lvl,0)}`:'sem nível no caminho'],
+      ['Volume forte no sinal',core[2],x.vr==null?'—':`${fmtN(x.vr,1)}× a média`],
+      [`Nota ${g} deu lucro no backtest`,gs&&gs.n>=10?gs.avg>0:null,gs&&gs.n?`${fmtN(gs.win,0)}% de acerto · média ${sR(gs.avg)} em ${gs.n} trades`:'calculando'],
+      ['Bom horário',hs&&hs.n>=5?hs.win>=50:null,hs&&hs.n?`${fmtN(hs.win,0)}% em ${hs.n} trades neste horário`:'poucos dados'],
       ['Funding sem lotação',fundOk,FUND?`${sP(FUND.f,3)}% a cada 8 h`:'indisponível']];
-    const fails=C.filter(c=>c[1]===false).length;
-    if(x.cls==='OK'||x.cls==='LATE')nota=x.cls==='OK'&&C[1][1]===true&&C[3][1]===true&&fails<=1?'A':C[1][1]!==false&&fails<=2?'B':'C';
+    const fails=C.slice(3).filter(c=>c[1]===false).length;
+    if(x.cls==='OK'||x.cls==='LATE'){let gi=Math.min(2,'ABC'.indexOf(g)+fails);if(x.cls==='LATE')gi=Math.max(gi,1);nota='ABC'[gi]}
     ck=C.map(c=>`<span class="${c[1]===true?'ok':c[1]===false?'no':''}">${c[1]===true?'✓':c[1]===false?'✗':'•'} ${c[0]} <em>· ${c[2]}</em></span>`).join('');
     const path=`Sinal há ${x.age} min · andou ${fmtN(Math.max(0,x.moved)/2*100,0)}% do caminho até o Alvo 2`;
     const T={OK:[m.dir,`ENTRAR ${lab} · NO INÍCIO`,`${path}. Entrada boa.`],
@@ -450,9 +457,9 @@ function render(m){if(!m||m.md!==MODE)return;const M=MODES[m.md],LB={L:'LONG',S:
       BE:['',`SAIU NO ZERO A ZERO`,`O sinal ${lab} bateu o Alvo 1 e voltou para a entrada. Espere um novo sinal.`],
       X:['',`STOP ATINGIDO`,`O sinal ${lab} de ${x.age} min atrás bateu no stop. Espere um novo sinal.`]}[x.cls];
     cls=T[0];title=T[1];sub=T[2];if(x.cls==='OK'){if(nota==='C'){cls='Y';title=`SINAL ${lab} FRACO · NO INÍCIO`;sub=`${path}. A nota é baixa: os itens ✗ abaixo pesam contra.`}else if(nota==='B')sub=`${path}. Entrada válida, com ressalvas (veja os itens ✗).`;else sub=`${path}. Setup completo.`}
-    const mm=(p,s)=>`${s}${fmtN(p)}% no preço · ${s}${fmtN(p*LEV,1)}% da margem · ${s}${fmtN(p*LEV*CAP/100,2)}% da conta`,sd=L?'+':'−',liq=100/LEV;
+    const mm=(p0,s)=>{const p=s==='−'?p0+SPR:Math.max(0,p0-SPR);return`${s}${fmtN(p)}% no preço · ${s}${fmtN(p*LEV,1)}% da margem · ${s}${fmtN(p*LEV*CAP/100,2)}% da conta`},sd=L?'+':'−',liq=100/LEV;
     lv=cell('Entrada (preço do sinal)',fmtN(v.ent),`${TFL[M.trig]} · ${hhmm(x.t)} (Brasília)`)+
-      cell('Stop',fmtN(v.stp),mm(pp(v.stp),'−'))+
+      cell('Stop',fmtN(v.stp),mm(pp(v.stp),'−')+' · já com spread')+
       cell(`Alvo 1${adj?' (ajustado)':''}`,fmtN(t1),mm(pp(t1),'+')+(adj?` · antes da ${L?'resistência':'do suporte'} em ${fmtN(lvl,0)}`:''))+
       cell('Alvo 2 (2 × o risco)',fmtN(v.t2),mm(pp(v.t2),'+'))+
       cell('Preço atual',fmtN(m.px),`${x.moved>=0?'a favor':'contra'} ${fmtN(Math.abs(m.px-v.ent)/v.ent*100)}% · se entrar agora, risco/retorno ${x.rrNow>0?'1 : '+fmtN(x.rrNow,1):'ruim'}`)+
@@ -470,7 +477,7 @@ function render(m){if(!m||m.md!==MODE)return;const M=MODES[m.md],LB={L:'LONG',S:
   else if(!st.n)bt=`<div class="bth">Backtest ${M.lab} · 30 dias <small>nenhum trade encontrado no período</small></div>`;
   else{const dots=st.T.slice(-10).map(t=>`<i class="${t.w2?'w2':t.w?'w':''}" title="${t.L?'LONG':'SHORT'} ${new Date(t.t-3*3600e3).toISOString().slice(8,10)}/${new Date(t.t-3*3600e3).toISOString().slice(5,7)} ${hhmm(t.t)}: ${sR(t.R)}"></i>`).join('');
     const loss=st.rp*LEV*CAP/100;
-    bt=`<div class="bth">Backtest ${M.lab} · últimos 30 dias <small>calculado às ${hhmm(st.at)} · mesma regra do sinal ao vivo</small></div><div class="btg">`+
+    bt=`<div class="bth">Backtest ${M.lab} · últimos 30 dias <small>calculado às ${hhmm(st.at)} · mesma regra do sinal ao vivo · resultados já descontam spread de ${fmtN(SPR)}% por trade</small></div><div class="btg">`+['A','B','C'].map(g=>{const q=st.G[g];return cell(`Nota ${g}`,q.n?`${fmtN(q.win,0)}% · ${sR(q.avg)}`:'—',q.n?`${q.n} trades (≈ ${fmtN(q.n/30,1)} por dia) · ≈ ${sP(q.avg*st.rp*LEV)}% da margem por trade`:'nenhum trade')}).join('')+
       cell('Trades no período',st.n,`≈ ${fmtN(st.n/30,1)} por dia · duração média ${fmtN(st.dur,0)} min`)+
       cell('Acerto no Alvo 1',fmtN(st.win,0)+'%',`LONG ${st.winL==null?'—':fmtN(st.winL,0)+'%'} · SHORT ${st.winS==null?'—':fmtN(st.winS,0)+'%'}`)+
       cell('Acerto no Alvo 2',fmtN(st.win2,0)+'%','chegou a 2 × o risco')+
@@ -491,10 +498,11 @@ function render(m){if(!m||m.md!==MODE)return;const M=MODES[m.md],LB={L:'LONG',S:
     s(m.s2,`2. Cenário (${M.sl})`,M.scen.map((t,j)=>`${TFL[t]}: ${LB[m.B[j].d]}`).join(' · ')+' · não pode estar contra')+
     s(!!m.dir&&(m.pull||!!x),`3. Correção no ${M.tl}`,m.dir?(L?'RSI abaixo de 40 ou estocástico abaixo de 25 nos últimos 12 candles':'RSI acima de 60 ou estocástico acima de 75 nos últimos 12 candles'):'depende da direção')+
     s(!!x,`4. Virada no ${M.tl}`,x?`sinal no candle das ${hhmm(x.t)}`:'RSI virando, preço voltando para o lado da MME 9 e MACD virando');
-  $('pnote').innerHTML=`<b>Modo ${M.lab}:</b> direção no ${M.dl}, cenário no ${M.sl}, gatilho no ${M.tl}. Entrada = fechamento do candle do sinal; stop = mínima (LONG) ou máxima (SHORT) dos 12 candles anteriores, com no mínimo meio ATR; Alvo 1 = 1 × o risco (ajustado se houver resistência ou suporte antes); Alvo 2 = 2 × o risco. <b>Fase:</b> NO INÍCIO = sinal com até ${M.okA} min e preço andou menos de metade do risco; NO MEIO = até ${M.lateA} min e até 1 × o risco; NO FINAL = mais que isso ou preço esticado. <b>Nota:</b> A = no início, backtest favorável, caminho livre e no máximo 1 item ✗; B = até 2 itens ✗; C = o resto. <b>Backtest:</b> mesma regra aplicada candle a candle nos últimos 30 dias, com metade da posição saindo no Alvo 1, stop indo para a entrada e o resto no Alvo 2; limite de ${M.lim}; candle que toca stop e alvo conta como stop; não inclui o spread. Resultado passado não garante resultado futuro. Leitura técnica automática, não é recomendação de investimento.`}
+  $('pnote').innerHTML=`<b>Modo ${M.lab}:</b> direção no ${M.dl}, cenário no ${M.sl}, gatilho no ${M.tl}. Entrada = fechamento do candle do sinal; stop = mínima (LONG) ou máxima (SHORT) dos 12 candles anteriores, com no mínimo meio ATR; Alvo 1 = 1 × o risco (ajustado se houver resistência ou suporte antes); Alvo 2 = 2 × o risco. <b>Fase:</b> NO INÍCIO = sinal com até ${M.okA} min e preço andou menos de metade do risco; NO MEIO = até ${M.lateA} min e até 1 × o risco; NO FINAL = mais que isso ou preço esticado. <b>Nota:</b> vem dos 3 primeiros itens, que também são medidos no backtest: 3 ✓ = A, 2 ✓ = B, menos = C. Cada ✗ nos outros 3 itens (lucro da nota no backtest, horário e funding) desce a nota um nível; sinal atrasado é no máximo B. Os cards Nota A, B e C do backtest mostram como cada nota foi nos últimos 30 dias. <b>Backtest:</b> mesma regra aplicada candle a candle nos últimos 30 dias, com metade da posição saindo no Alvo 1, stop indo para a entrada e o resto no Alvo 2; limite de ${M.lim}; candle que toca stop e alvo conta como stop; desconta o spread informado no campo Spread (medido nas suas execuções: ≈ 0,05% por trade completo). Resultado passado não garante resultado futuro. Leitura técnica automática, não é recomendação de investimento.`}
 // ---- controles ----
 for(const b of document.querySelectorAll('.mo button')){b.setAttribute('aria-pressed',b.dataset.m===MODE);b.addEventListener('click',()=>{MODE=b.dataset.m;LSX.set('btc_mode',MODE);for(const y of document.querySelectorAll('.mo button'))y.setAttribute('aria-pressed',y.dataset.m===MODE);LAST=null;$('pv').className='pv';$('pv').innerHTML='Calculando…';panel()})}
 const li=$('lev'),ci=$('cap');li.value=LEV;ci.value=CAP;
+const si=$('spr');si.value=SPR;si.addEventListener('input',()=>{const v=+si.value;if(v>=0&&v<=1){SPR=v;LSX.set('btc_spr',v);render(LAST)}});
 li.addEventListener('input',()=>{const v=+li.value;if(v>=1&&v<=125){LEV=v;LSX.set('btc_lev',v);render(LAST)}});
 ci.addEventListener('input',()=>{const v=+ci.value;if(v>=1&&v<=100){CAP=v;LSX.set('btc_cap',v);render(LAST)}});
 $('ptr').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Atualizando…';try{await Promise.all([panel(),fund()])}finally{b.disabled=false;b.textContent='↻ Atualizar'}});
