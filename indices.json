@@ -5,113 +5,113 @@
    "tipo": "Índice · B3",
    "data": "2026-12-09",
    "fechamento_pct": 0.23,
-   "atual_pct": -1.76
+   "atual_pct": -1.51
   },
   "SPX": {
    "nome": "S&P 500 (ESZ6)",
    "tipo": "Índice · EUA",
    "data": "2026-12-09",
    "fechamento_pct": 0.01,
-   "atual_pct": -2.56
+   "atual_pct": -2.91
   },
   "NDX": {
    "nome": "Nasdaq 100 (NQZ6)",
    "tipo": "Índice · EUA",
    "data": "2026-12-09",
    "fechamento_pct": 0.6,
-   "atual_pct": -2.82
+   "atual_pct": -3.25
   },
   "DAX": {
    "nome": "DAX (FDAXZ6)",
    "tipo": "Índice · Alemanha",
    "data": "2026-12-09",
    "fechamento_pct": 0.84,
-   "atual_pct": -1.43
+   "atual_pct": null
   },
   "CAC": {
    "nome": "CAC 40 (FCEZ6)",
    "tipo": "Índice · França",
    "data": "2026-12-09",
    "fechamento_pct": 0.79,
-   "atual_pct": -1.37
+   "atual_pct": null
   },
   "SX5E": {
    "nome": "Euro Stoxx 50",
    "tipo": "Índice · Europa",
    "data": "2026-12-09",
    "fechamento_pct": 0.59,
-   "atual_pct": -1.44
+   "atual_pct": null
   },
   "NKY": {
    "nome": "Nikkei 225 (NIYH7)",
    "tipo": "Índice · Japão",
    "data": "2026-12-09",
    "fechamento_pct": -1.1,
-   "atual_pct": null
+   "atual_pct": -2.46
   },
   "MXX": {
    "nome": "IPC México",
    "tipo": "Índice · BMV (México)",
    "data": "2026-12-09",
    "fechamento_pct": 0.27,
-   "atual_pct": -2.36
+   "atual_pct": -2.2
   },
   "USDBRL": {
    "nome": "Dólar / Real (USD/BRL)",
    "tipo": "Câmbio",
-   "data": "2026-12-09",
-   "fechamento_pct": 0.39,
-   "atual_pct": 0.97
+   "data": "2026-12-10",
+   "fechamento_pct": -0.6,
+   "atual_pct": 1.78
   },
   "USDJPY": {
    "nome": "Dólar / Iene (USD/JPY)",
    "tipo": "Câmbio",
-   "data": "2026-12-09",
-   "fechamento_pct": 0.25,
-   "atual_pct": 0.48
+   "data": "2026-12-10",
+   "fechamento_pct": 0.22,
+   "atual_pct": 0.33
   },
   "EURUSD": {
    "nome": "Euro / Dólar (EUR/USD)",
    "tipo": "Câmbio",
-   "data": "2026-12-09",
-   "fechamento_pct": -0.05,
-   "atual_pct": -0.7
+   "data": "2026-12-10",
+   "fechamento_pct": 0.24,
+   "atual_pct": -1.04
   },
   "GOLD": {
    "nome": "Ouro",
    "tipo": "Commodity",
    "data": "2026-12-09",
    "fechamento_pct": 0.12,
-   "atual_pct": -1.66
+   "atual_pct": -3.3
   },
   "SILVER": {
    "nome": "Prata",
    "tipo": "Commodity",
    "data": "2026-12-09",
    "fechamento_pct": 1.21,
-   "atual_pct": -2.89
+   "atual_pct": -5.91
   },
   "WTI": {
    "nome": "Petróleo WTI",
    "tipo": "Commodity",
    "data": "2026-12-09",
    "fechamento_pct": -0.34,
-   "atual_pct": -0.21
+   "atual_pct": -1.91
   },
   "BRENT": {
    "nome": "Petróleo Brent",
    "tipo": "Commodity",
    "data": "2026-12-09",
    "fechamento_pct": -1.16,
-   "atual_pct": 0.21
+   "atual_pct": -1.05
   },
   "BTC": {
    "nome": "Bitcoin (BTC/USD)",
    "tipo": "Cripto",
    "data": "2026-12-09",
    "fechamento_pct": 6.6,
-   "atual_pct": -5.84
+   "atual_pct": -6.65
   }
  },
- "atualizado_em": "10/12/2026 15:45"
+ "atualizado_em": "10/12/2026 23:30"
 }
