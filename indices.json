@@ -47,7 +47,7 @@
    "tipo": "Índice · Japão",
    "data": "2026-12-24",
    "fechamento_pct": 0.7,
-   "atual_pct": -0.61
+   "atual_pct": null
   },
   "MXX": {
    "nome": "IPC México",
@@ -61,7 +61,7 @@
    "tipo": "Câmbio",
    "data": "2026-12-24",
    "fechamento_pct": -0.23,
-   "atual_pct": -0.06
+   "atual_pct": 0.04
   },
   "USDJPY": {
    "nome": "Dólar / Iene (USD/JPY)",
@@ -110,8 +110,8 @@
    "tipo": "Cripto",
    "data": "2026-12-24",
    "fechamento_pct": 4.66,
-   "atual_pct": 2.58
+   "atual_pct": 0.44
   }
  },
- "atualizado_em": "25/12/2026 07:57"
+ "atualizado_em": "25/12/2026 13:26"
 }
