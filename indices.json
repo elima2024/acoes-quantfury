@@ -45,8 +45,8 @@
   "NKY": {
    "nome": "Nikkei 225 (NIYH7)",
    "tipo": "Índice · Japão",
-   "data": "2026-12-24",
-   "fechamento_pct": 0.7,
+   "data": "2026-12-25",
+   "fechamento_pct": -0.61,
    "atual_pct": null
   },
   "MXX": {
@@ -61,21 +61,21 @@
    "tipo": "Câmbio",
    "data": "2026-12-24",
    "fechamento_pct": -0.23,
-   "atual_pct": 0.04
+   "atual_pct": 0.06
   },
   "USDJPY": {
    "nome": "Dólar / Iene (USD/JPY)",
    "tipo": "Câmbio",
    "data": "2026-12-24",
    "fechamento_pct": 0.12,
-   "atual_pct": -0.01
+   "atual_pct": null
   },
   "EURUSD": {
    "nome": "Euro / Dólar (EUR/USD)",
    "tipo": "Câmbio",
    "data": "2026-12-24",
    "fechamento_pct": -0.26,
-   "atual_pct": 0.39
+   "atual_pct": null
   },
   "GOLD": {
    "nome": "Ouro",
@@ -108,10 +108,10 @@
   "BTC": {
    "nome": "Bitcoin (BTC/USD)",
    "tipo": "Cripto",
-   "data": "2026-12-24",
-   "fechamento_pct": 4.66,
-   "atual_pct": 0.44
+   "data": "2026-12-25",
+   "fechamento_pct": 1.36,
+   "atual_pct": -1.92
   }
  },
- "atualizado_em": "25/12/2026 13:26"
+ "atualizado_em": "26/12/2026 07:29"
 }
