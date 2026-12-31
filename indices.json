@@ -12,14 +12,14 @@
    "tipo": "Índice · EUA",
    "data": "2026-12-30",
    "fechamento_pct": -0.84,
-   "atual_pct": null
+   "atual_pct": -1.18
   },
   "NDX": {
    "nome": "Nasdaq 100 (NQZ6)",
    "tipo": "Índice · EUA",
    "data": "2026-12-30",
    "fechamento_pct": -0.72,
-   "atual_pct": null
+   "atual_pct": -1.47
   },
   "DAX": {
    "nome": "DAX (FDAXZ6)",
@@ -33,14 +33,14 @@
    "tipo": "Índice · França",
    "data": "2026-12-30",
    "fechamento_pct": 0.11,
-   "atual_pct": -0.58
+   "atual_pct": -0.32
   },
   "SX5E": {
    "nome": "Euro Stoxx 50",
    "tipo": "Índice · Europa",
    "data": "2026-12-30",
    "fechamento_pct": 0.23,
-   "atual_pct": 0.0
+   "atual_pct": -0.17
   },
   "NKY": {
    "nome": "Nikkei 225 (NIYH7)",
@@ -54,64 +54,64 @@
    "tipo": "Índice · BMV (México)",
    "data": "2026-12-30",
    "fechamento_pct": -0.24,
-   "atual_pct": null
+   "atual_pct": -0.05
   },
   "USDBRL": {
    "nome": "Dólar / Real (USD/BRL)",
    "tipo": "Câmbio",
    "data": "2026-12-30",
    "fechamento_pct": -0.07,
-   "atual_pct": 0.57
+   "atual_pct": 0.76
   },
   "USDJPY": {
    "nome": "Dólar / Iene (USD/JPY)",
    "tipo": "Câmbio",
    "data": "2026-12-30",
    "fechamento_pct": 0.09,
-   "atual_pct": -0.14
+   "atual_pct": 0.09
   },
   "EURUSD": {
    "nome": "Euro / Dólar (EUR/USD)",
    "tipo": "Câmbio",
    "data": "2026-12-30",
    "fechamento_pct": -0.44,
-   "atual_pct": -0.34
+   "atual_pct": -0.68
   },
   "GOLD": {
    "nome": "Ouro",
    "tipo": "Commodity",
    "data": "2026-12-30",
    "fechamento_pct": -0.86,
-   "atual_pct": 0.85
+   "atual_pct": 1.36
   },
   "SILVER": {
    "nome": "Prata",
    "tipo": "Commodity",
    "data": "2026-12-30",
    "fechamento_pct": -2.09,
-   "atual_pct": 4.82
+   "atual_pct": 5.76
   },
   "WTI": {
    "nome": "Petróleo WTI",
    "tipo": "Commodity",
    "data": "2026-12-30",
    "fechamento_pct": -3.26,
-   "atual_pct": 6.16
+   "atual_pct": 6.29
   },
   "BRENT": {
    "nome": "Petróleo Brent",
    "tipo": "Commodity",
    "data": "2026-12-30",
    "fechamento_pct": -2.62,
-   "atual_pct": 2.75
+   "atual_pct": 3.36
   },
   "BTC": {
    "nome": "Bitcoin (BTC/USD)",
    "tipo": "Cripto",
    "data": "2026-12-30",
    "fechamento_pct": 3.97,
-   "atual_pct": 2.11
+   "atual_pct": -1.79
   }
  },
- "atualizado_em": "31/12/2026 08:26"
+ "atualizado_em": "31/12/2026 14:05"
 }
